@@ -1,0 +1,150 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow-semi-condensed/600.css";
+@import "@fontsource/barlow-semi-condensed/700.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Barlow", sans-serif;
+  --font-heading: "Barlow Semi Condensed", sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ticket: var(--ticket);
+  --color-ink: var(--ink);
+  --color-good: var(--good);
+  --color-offline: var(--offline);
+  --color-offline-foreground: var(--offline-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  --radius: 0.5rem;
+  --background: #e9f4f3;
+  --foreground: #10302f;
+  --card: #ffffff;
+  --card-foreground: #10302f;
+  --popover: #ffffff;
+  --popover-foreground: #10302f;
+  --primary: #0a7a4b;
+  --primary-foreground: #ffffff;
+  --secondary: #cfe9e4;
+  --secondary-foreground: #0d4a3c;
+  --muted: #dcecea;
+  --muted-foreground: #46635f;
+  --accent: #d3ecdf;
+  --accent-foreground: #0d4a3c;
+  --destructive: #c62f2f;
+  --border: #bcd8d3;
+  --input: #9cc2bb;
+  --ring: #1668c9;
+  --pitch: #0a7a4b;
+  --pitch-line: #ffffff66;
+  --ticket: #ffd23f;
+  --ink: #33270a;
+  --good: #08734a;
+  --offline: #1668c9;
+  --offline-foreground: #ffffff;
+  /* kolor = rodzaj rynku */
+  --m-wynik: #1668c9;
+  --m-szansa: #7a3fc4;
+  --m-gole: #b84a00;
+  --m-obie: #c02668;
+  --m-druzyna: #04757f;
+}
+
+.dark {
+  --background: #0c2430;
+  --foreground: #e5f3f1;
+  --card: #143442;
+  --card-foreground: #e5f3f1;
+  --popover: #1a3f4f;
+  --popover-foreground: #e5f3f1;
+  --primary: #3ddc97;
+  --primary-foreground: #06281a;
+  --secondary: #1f4a5b;
+  --secondary-foreground: #d8f1ec;
+  --muted: #1a4050;
+  --muted-foreground: #a3c4c6;
+  --accent: #1f5560;
+  --accent-foreground: #e5f3f1;
+  --destructive: #ff8a80;
+  --border: #28546a;
+  --input: #3a6b82;
+  --ring: #6cb6ff;
+  --pitch: #0b5f45;
+  --pitch-line: #ffffff40;
+  --ticket: #f5c52e;
+  --good: #3ddc97;
+  --offline: #6cb6ff;
+  --offline-foreground: #06223d;
+  --m-wynik: #6cb6ff;
+  --m-szansa: #c4a0ff;
+  --m-gole: #ffa65c;
+  --m-obie: #ff8fbd;
+  --m-druzyna: #4fd8e0;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground tabular-nums;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* linia srodkowa i kolo boiska w naglowku */
+.pitch {
+  background:
+    radial-gradient(circle at 42% 100%, transparent 78px, var(--pitch-line) 79px 81px, transparent 82px),
+    linear-gradient(90deg, transparent calc(42% - 1px), var(--pitch-line) calc(42% - 1px) calc(42% + 1px), transparent calc(42% + 1px)),
+    repeating-linear-gradient(90deg, #ffffff0d 0 80px, transparent 80px 160px),
+    var(--pitch);
+}
+
+/* zabkowany dol wydrukowanego kuponu */
+.ticket {
+  background: var(--ticket);
+  color: var(--ink);
+  /* zolte tlo jest w obu motywach, wiec przyciski tez maja stale kolory */
+  --primary: #0a5c3a;
+  --primary-foreground: #ffffff;
+  --offline: #124f9c;
+  --offline-foreground: #ffffff;
+  padding-bottom: 1.5rem;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 8px repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat;
+}
+
+.market {
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+}

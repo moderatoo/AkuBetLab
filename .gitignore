@@ -1,0 +1,29 @@
+# sekrety
+.env*
+!.env.example
+*.key
+*.pem
+*.age
+secrets*
+credentials*
+# baza (data/, kopiuje ja OneDrive) i profil przegladarki
+*.db
+*.db-*
+*.sqlite*
+data/
+browser-profile/
+storage_state*.json
+auth*.json
+# python
+__pycache__/
+.venv/
+.pytest_cache/
+
+# front: zbudowany web/dist kopiuje OneDrive, a node_modules jest poza projektem
+node_modules/
+web/dist/
+*.tsbuildinfo
+
+# paczki PyInstallera
+/build/
+/dist/

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Blokuje commit, gdy w dodawanych liniach jest cos wygladajacego na klucz.
+if git diff --cached -U0 --no-color -- . ':!.githooks/pre-commit' | grep -E '^\+' |
+  grep -qiE 'sk-(ant|proj|or|svcacct)-[a-z0-9_-]{8,}|AIza[a-z0-9_-]{30,}|AGE-SECRET-KEY-1|BEGIN [A-Z ]*PRIVATE KEY|(api_?key|token|password|haslo)[^a-z0-9]{1,5}[a-z0-9_-]{20,}'; then
+  echo "STOP: w commicie jest cos, co wyglada na klucz lub haslo." >&2
+  exit 1
+fi

@@ -1,0 +1,59 @@
+# Backlog
+
+Kolejność = priorytet. Ukończone rzeczy przenosimy do „Zrobione” z datą.
+„Zrobione” to także dziennik zmian w zakładce Pomoc: jedna linia na zmianę, zrozumiała dla użytkownika.
+
+## Teraz: domknięcie pierwszego etapu
+
+- [ ] Sprawdzić na piątkowych kursach rynkowych, ile typów STS ma cenę powyżej uczciwej.
+- [ ] **Filtr Claude:** newsy o meczach z listy (kontuzje, rotacja, motywacja), odrzucenie typu tylko z powodem i źródłem.
+- [ ] Po kilku tygodniach (ok. 300 meczów z wynikiem) ocenić Statareę względem kursów i sprzeciwy Zulubet w naszych ligach.
+- [ ] API-Football jako trzecie źródło prognoz (użytkownik zakłada darmowe konto, klucz w zmiennej środowiskowej).
+
+## Następne
+
+- [ ] **Historia:** kupony na papierze i prawdziwe, bilans, zmiany kursów między zbiórkami.
+- [ ] **Front, dalej:** pobieranie kuponów Strefy z przycisku, wykres bilansu.
+- [ ] **Koszyk STS:** „Zagraj online” wypełnia kupon przez Playwright, zakład klika użytkownik (dziś: linki do meczów).
+
+## Później
+
+- [ ] Ranking graczy ze Strefy według zysku, nie skuteczności (wymaga zapisywania, kto postawił; teraz tego nie robimy).
+- [ ] Więcej lig i rynków (handicap, połowy; połowy wymagają wyników do przerwy).
+
+## Pomysły użytkownika
+
+Do uzupełnienia po pierwszym etapie.
+
+## Zrobione
+
+### 0.1.0
+
+- 2026-12-04: nowa nazwa programu: AkuBetLab (wcześniej STS Aku).
+- 2026-12-04: numer wersji obok nazwy programu i w dzienniku zmian.
+- 2026-12-04: czat AI działa też z modelem na własnym komputerze lub w sieci domowej (Ollama, LM Studio).
+- 2026-12-04: gotowa paczka z plikiem AkuBetLab.exe, instrukcja instalacji na każdy system i licencja MIT.
+- 2026-12-04: przycisk „Mecz się nie odbył” na kuponie: typ liczy się po kursie 1,00, a reszta kuponu gra dalej.
+- 2026-12-04: data kursu po najechaniu myszką; żółty kupon sam sprawdza swoje kursy w STS co 30 sekund i przed zagraniem.
+- 2026-12-04: Czat AI w pływającym oknie na każdej zakładce; umie filtrować listy, układać żółty kupon, zapisać kupon offline i odświeżyć dane.
+- 2026-12-04: Czat AI z dostępem do zebranych danych; do wyboru Claude, ChatGPT, Gemini, Mistral albo OpenRouter.
+- 2026-12-04: uruchamianie dwuklikiem (AkuBetLab.bat) oraz zakładanie i usuwanie automatu z zakładki Automaty.
+- 2026-12-04: wyniki także ze Statarei, dzięki temu same rozliczają się też mecze pucharowe.
+- 2026-12-04: zakładka Statystyki: pieniądze, trafienia, trafność źródeł i zebrane dane; podsumowanie pod listą kuponów.
+- 2026-12-04: Kupony i Symulator: data zawarcia, plakietki stanu i rodzaju, filtry, szukanie drużyny i sortowanie.
+- 2026-12-04: nazwa programu: STS Aku.
+- 2026-12-04: zakładka Pomoc: instrukcja, źródła danych i dziennik zmian.
+- 2026-12-04: zakładka Automaty: godziny pobierania, kupony ze Strefy, liczba kuponów, stawka i strategie symulatora, włączanie i wyłączanie.
+- 2026-12-04: harmonogram Windows: kupony ze Strefy i dane pobierają się same, na początek codziennie o 10:00.
+- 2026-12-03: symulator: 7 strategii na papierze, bilans i trafienia względem wyliczonych szans.
+- 2026-12-03: przycisk „Odśwież dane”, usuwanie kuponów, rozliczanie po każdej zbiórce.
+- 2026-12-03: Kursy: zaznaczanie typów, dodawanie pierwszych N, sortowanie i filtry w kolumnach.
+- 2026-12-03: Zulubet jako głos przeciw, Statarea na próbę bez głosu, lista odrzuconych typów.
+- 2026-12-03: Strefa: sortowanie, filtry w kolumnach, zaznaczanie typów, mecze spoza naszych lig, ręczny wynik.
+- 2026-12-03: stawka i usuwanie typów w propozycjach, kupony online i offline.
+- 2026-12-03: AKO według zgody źródeł zamiast pod zadany kurs.
+- 2026-12-03: front (FastAPI, React, shadcn/ui): kursy, AKO, Strefa, kupony, jasny i ciemny motyw.
+- 2026-12-03: kupony ze Strefy Inspiracji, najczęstsze typy w kuponach z kursem 100+.
+- 2026-12-03: podwójna szansa, gole, obie strzelą, gole drużyn z kanału danych STS.
+- 2026-12-03: generator AKO pod zadany kurs, 19 lig, ocena ProSoccer.
+- 2026-12-03: backtest, zbieranie danych, blokada kluczy.
