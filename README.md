@@ -1,10 +1,54 @@
 # AkuBetLab
 
-Narzędzie do analizy meczów i układania kuponów AKO, działające na Twoim komputerze. Samo nie stawia zakładów i nie daje przewagi nad bukmacherem.
+[English](#english) · [Polski](#polski)
+
+## English
+
+A tool for analysing matches and building AKO (accumulator) slips that runs on your own computer. It never places bets by itself and gives no edge over the bookmaker, but it fills in the online slip on the betting site for you: you only have to confirm it.
+
+AkuBetLab is a private hobby project, not a service or advice. It is a just-for-fun helper for building accumulator slips at STS (only there for now): it collects odds, compares them with other sources and shows how different ways of playing would turn out. It:
+
+- works out the chance of each pick from odds without the bookmaker's margin,
+- checks whether other sources (ProSoccer, player slips from STS Inspirations, average market odds, Zulubet) agree or object,
+- builds accumulator suggestions and shows their chance and average return after tax,
+- fills the chosen slip in STS with current STS odds and your stake ("Play online"); you click "Place bet" yourself,
+- remembers your slips and settles them itself, with separate online and offline balances; a slip can be corrected if something differed in STS,
+- lets you play "on paper" (offline) without spending money,
+- compares strategies in the simulator and shows how accurate the sources are in Statistics,
+- answers questions in the AI chat if you add your own key,
+- speaks English, Polish and Ukrainian and runs on Windows, Mac and Linux.
+
+The bookmaker builds in a margin and winnings are taxed, so in the long run the average player loses. Past results do not predict the future.
+
+**Play responsibly.** Do not use the program to make money from gambling or to chase losses. Gambling is for adults only (18+) and is addictive. Only stake what you can afford to lose and set a limit in advance. If playing stops being fun, stop and ask for help. Polish helpline for behavioural addictions: 801 889 880, daily 17:00–22:00.
+
+Download: [Releases](../../releases) (packages are not digitally signed, see [INSTALACJA.md](INSTALACJA.md)). Licence: MIT. The program is independent and not affiliated with STS.
+
+## Polski
+
+Narzędzie do analizy meczów i układania kuponów AKO, działające na Twoim komputerze. Samo nie stawia zakładów i nie daje przewagi nad bukmacherem, ale wypełni za Ciebie kupon online na stronie zakładów: Ty musisz go tylko zatwierdzić.
+
+AkuBetLab to prywatny projekt hobbystyczny, a nie usługa ani porada. Pomaga dla zabawy typować kupony AKO w STS (na razie tylko tam): zbiera kursy, porównuje je z innymi źródłami i pokazuje, jak wyszłyby różne sposoby gry. Program:
+
+- liczy szansę każdego typu z kursów bez marży bukmachera,
+- sprawdza, czy inne źródła (ProSoccer, kupony graczy z Inspiracji STS, średnie kursy rynku, Zulubet) się zgadzają albo sprzeciwiają,
+- składa propozycje AKO i pokazuje ich szansę oraz średni zwrot po podatku,
+- wpisuje wybrany kupon do STS z aktualnymi kursami STS i stawką („Zagraj online”); „Postaw” klikasz sam,
+- pamięta Twoje kupony i sam je rozlicza, z osobnym bilansem online i offline; kupon można poprawić, gdy w STS coś wyszło inaczej,
+- pozwala grać „na sucho” (offline), bez wydawania pieniędzy,
+- porównuje strategie w symulatorze i pokazuje trafność źródeł w Statystykach,
+- odpowiada na pytania w czacie AI, jeśli dodasz własny klucz,
+- działa po polsku, angielsku i ukraińsku, na Windows, Macu i Linuksie.
+
+Bukmacher wlicza marżę, a od wygranej jest podatek, więc na dłuższą metę przeciętny gracz traci. Wyniki z przeszłości nie przewidują przyszłości.
+
+**Graj odpowiedzialnie.** Nie używaj programu do zarabiania na hazardzie ani do odrabiania strat. Hazard jest tylko dla pełnoletnich (18+) i uzależnia. Stawiaj tylko kwoty, których utrata Ci nie zaszkodzi, i ustal limit z góry. Jeśli gra przestaje być zabawą, przerwij ją i poproś o pomoc. Telefon zaufania dla osób uzależnionych behawioralnie i ich bliskich: 801 889 880, codziennie 17:00–22:00.
+
+Pobieranie: [Releases](../../releases). Licencja: MIT.
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-moderato-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/moderato)
 
-**Wersja rozwojowa, bez podpisu cyfrowego.** Instalacja na Windows, Macu i Linuksie: [INSTALACJA.md](INSTALACJA.md).
+**Paczki bez podpisu cyfrowego.** Instalacja na Windows, Macu i Linuksie: [INSTALACJA.md](INSTALACJA.md).
 Program jest niezależny, niezwiązany ze STS. Zakłady są dla pełnoletnich i mogą uzależniać.
 
 Założenia i wyniki: [PLAN.md](PLAN.md), kolejka prac: [BACKLOG.md](BACKLOG.md),
