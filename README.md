@@ -18,6 +18,10 @@ AkuBetLab is a private hobby project, not a service or advice. It is a just-for-
 - answers questions in the AI chat if you add your own key,
 - speaks English, Polish and Ukrainian and runs on Windows, Mac and Linux.
 
+![Odds tab: picks with chance, price and the yellow slip](screenshots/odds.png)
+
+![Played tab: your slips with state and balance](screenshots/played.png)
+
 The bookmaker builds in a margin and winnings are taxed, so in the long run the average player loses. Past results do not predict the future.
 
 **Play responsibly.** Do not use the program to make money from gambling or to chase losses. Gambling is for adults only (18+) and is addictive. Only stake what you can afford to lose and set a limit in advance. If playing stops being fun, stop and ask for help. Polish helpline for behavioural addictions: 801 889 880, daily 17:00–22:00.
@@ -39,6 +43,10 @@ AkuBetLab to prywatny projekt hobbystyczny, a nie usługa ani porada. Pomaga dla
 - porównuje strategie w symulatorze i pokazuje trafność źródeł w Statystykach,
 - odpowiada na pytania w czacie AI, jeśli dodasz własny klucz,
 - działa po polsku, angielsku i ukraińsku, na Windows, Macu i Linuksie.
+
+![Zakładka Kursy: typy z szansą, ceną i żółtym kuponem](screenshots/odds.png)
+
+![Zakładka Zagrane: Twoje kupony ze stanem i bilansem](screenshots/played.png)
 
 Bukmacher wlicza marżę, a od wygranej jest podatek, więc na dłuższą metę przeciętny gracz traci. Wyniki z przeszłości nie przewidują przyszłości.
 
