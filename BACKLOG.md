@@ -5,7 +5,6 @@ Kolejność = priorytet. Ukończone rzeczy przenosimy do „Zrobione” z datą.
 
 ## Teraz: wersja 1.0
 
-- [ ] Test prawdziwego kuponu online w STS (użytkownik): „Zagraj online”, postawienie w STS, rozliczenie.
 - [ ] Test paczek z wydania (Windows; Mac i Linux, jeśli będzie na czym), potem repo publiczne i wydanie 1.0.0.
 
 ## Po 1.0
@@ -23,8 +22,10 @@ Kolejność = priorytet. Ukończone rzeczy przenosimy do „Zrobione” z datą.
 
 ## Zrobione
 
-### 0.2.0
+### 1.0.0
 
+- 2026-12-08: test prawdziwego kuponu online w STS przeszedł.
+- 2026-12-08: okno STS otwiera się w domyślnej przeglądarce (Brave, Chrome, Edge); zakładka Kupony nazywa się teraz Zagrane; kupon można poprawić w okienku (stawka, tryb, kursy, usunięcie typu).
 - 2026-12-07: „Zagraj online” otwiera STS w osobnym oknie przeglądarki i sam wpisuje tam kupon z aktualnymi kursami STS i stawką. Zakład klikasz sam, a kupon trafia do historii po „Postawiony w STS: zapisz online”.
 - 2026-12-07: Kursy i Inspiracje: pole w nagłówku zaznacza albo odznacza widoczne typy; „Dodaj pierwsze” zastępuje inny typ z tego samego meczu zamiast go pomijać; szary kwadrat oznacza mecz, z którego inny typ jest już na kuponie.
 - 2026-12-07: Pomoc: dział „O projekcie” z ostrzeżeniem przed hazardem i telefonem zaufania, link do postawienia kawy i dział „Licencja i autor”.
