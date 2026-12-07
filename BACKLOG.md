@@ -3,10 +3,6 @@
 Kolejność = priorytet. Ukończone rzeczy przenosimy do „Zrobione” z datą.
 „Zrobione” to także dziennik zmian w zakładce Pomoc: jedna linia na zmianę, zrozumiała dla użytkownika.
 
-## Teraz: wersja 1.0
-
-- [ ] Test paczek z wydania (Windows; Mac i Linux, jeśli będzie na czym), potem repo publiczne i wydanie 1.0.0.
-
 ## Po 1.0
 
 - [ ] Sprawdzić na piątkowych kursach rynkowych, ile typów STS ma cenę powyżej uczciwej.
@@ -24,6 +20,7 @@ Kolejność = priorytet. Ukończone rzeczy przenosimy do „Zrobione” z datą.
 
 ### 1.0.0
 
+- 2026-12-08: paczka Windows sprawdzona; wydanie 1.0.0 i publiczne repo.
 - 2026-12-08: test prawdziwego kuponu online w STS przeszedł.
 - 2026-12-08: okno STS otwiera się w domyślnej przeglądarce (Brave, Chrome, Edge); zakładka Kupony nazywa się teraz Zagrane; kupon można poprawić w okienku (stawka, tryb, kursy, usunięcie typu).
 - 2026-12-07: „Zagraj online” otwiera STS w osobnym oknie przeglądarki i sam wpisuje tam kupon z aktualnymi kursami STS i stawką. Zakład klikasz sam, a kupon trafia do historii po „Postawiony w STS: zapisz online”.
