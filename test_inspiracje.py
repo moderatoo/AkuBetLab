@@ -2,7 +2,7 @@ import sqlite3
 from datetime import datetime, timezone
 
 import collect as c
-import strefa as s
+import inspiracje as s
 
 
 def slip(odds, *legs):
@@ -24,4 +24,4 @@ def test_popular_picks_count_coupons_before_kickoff_only():
     s.save(db, "t", "3", 3, slip(20, leg("f1", "Mecz", "1")))  # za niski kurs laczny
     rows = s.popular(db, datetime(2026, 12, 3, tzinfo=timezone.utc), 100)
     assert [r[:4] for r in rows] == [(2, "f1", "Mecz", "1"), (1, "f9", "Bet Builder", "Mecz: 1; Liczba goli: +1.5")]
-    assert db.execute("SELECT stake FROM strefa_coupons WHERE number='1'").fetchone() == (2.0,)
+    assert db.execute("SELECT stake FROM inspiracje_coupons WHERE number='1'").fetchone() == (2.0,)

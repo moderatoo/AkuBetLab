@@ -306,8 +306,8 @@ export function Chat({ tab, picks, stake, act }: Props) {
         )}
       </section>
       <button ref={opener} onClick={() => toggle(!open)} aria-expanded={open} aria-controls="czat"
-        className={`fixed right-4 bottom-16 z-40 ${open ? "max-sm:hidden" : ""} flex h-13 items-center gap-2 rounded-full border-2 border-background bg-primary px-5 font-heading text-lg font-bold text-primary-foreground shadow-lg hover:brightness-110 sm:right-5 lg:bottom-5`}>
-        {open ? <X className="size-5" /> : <MessageCircle className="size-5" />} {open ? t("chat.close") : t("chat.title")}
+        className={`fixed right-4 bottom-16 z-40 ${open ? "max-sm:hidden" : ""} flex h-13 items-center gap-2 rounded-full border-2 border-background bg-primary px-3.5 sm:px-5 font-heading text-lg font-bold text-primary-foreground shadow-lg hover:brightness-110 sm:right-5 lg:bottom-5`}>
+        {open ? <X className="size-5" /> : <MessageCircle className="size-5" />} <span className="max-sm:sr-only">{open ? t("chat.close") : t("chat.title")}</span>
         {busy && !open && <span className="text-sm">{t("chat.writing")}</span>}
         {unread && <span className="rounded-full bg-ticket px-2 text-sm text-ink">{t("chat.unread")}</span>}
       </button>

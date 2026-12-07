@@ -1,8 +1,8 @@
-"""Kupony ze Strefy Inspiracji STS: co powtarza sie w kuponach z wysokim kursem.
+"""Kupony z Inspiracji STS: co powtarza sie w kuponach z wysokim kursem.
 
-python strefa.py pobierz              do 60 nowych kuponow, po jednym co 3 sekundy
-python strefa.py pobierz --ile 100
-python strefa.py                      najczestsze typy w kuponach z kursem 100+ (tylko mecze przed startem)
+python inspiracje.py pobierz              do 60 nowych kuponow, po jednym co 3 sekundy
+python inspiracje.py pobierz --ile 100
+python inspiracje.py                      najczestsze typy w kuponach z kursem 100+ (tylko mecze przed startem)
 
 Zapisujemy typy, kurs, stawke i miejsce na liscie najczesciej kopiowanych. Danych graczy nie zapisujemy.
 """
@@ -42,7 +42,7 @@ def parse_slip(slip):
 
 def new_numbers(db, limit):
     """Numery kuponow, ktorych nie mamy, od najczesciej kopiowanych."""
-    have, out = {n for n, in db.execute("SELECT number FROM strefa_coupons")}, []
+    have, out = {n for n, in db.execute("SELECT number FROM inspiracje_coupons")}, []
     for page in range(1, 11):
         data = json.loads(fetch(LIST.format(page)))["data"]
         for i, n in enumerate(data):
@@ -71,8 +71,8 @@ def read_slip(ws, i, number):
 def save(db, ts, number, position, slip):
     head, legs = parse_slip(slip)
     with db:
-        db.execute("INSERT OR REPLACE INTO strefa_coupons VALUES(?,?,?,?,?,?,?)", (number, ts, *head, position))
-        db.executemany("INSERT OR REPLACE INTO strefa_legs VALUES(?,?,?,?,?,?,?,?,?,?)", [(number, *x) for x in legs])
+        db.execute("INSERT OR REPLACE INTO inspiracje_coupons VALUES(?,?,?,?,?,?,?)", (number, ts, *head, position))
+        db.executemany("INSERT OR REPLACE INTO inspiracje_legs VALUES(?,?,?,?,?,?,?,?,?,?)", [(number, *x) for x in legs])
 
 
 def download(db, limit):
@@ -104,17 +104,17 @@ def popular(db, now, min_odds):
     """[(liczba kuponow, mecz, rynek, typ, start, nazwa, liga, ostatni kurs z kuponu)] dla meczow przed startem."""
     return db.execute("""
         SELECT COUNT(DISTINCT l.number) AS c, l.match_id, l.market, l.pick, MAX(l.kickoff), l.name, l.league, l.odds, MAX(k.placed)
-        FROM strefa_legs l JOIN strefa_coupons k USING(number)
+        FROM inspiracje_legs l JOIN inspiracje_coupons k USING(number)
         WHERE k.odds >= ? AND l.kickoff > ? GROUP BY l.match_id, l.market, l.pick
         ORDER BY c DESC, l.odds DESC""", (min_odds, iso(now))).fetchall()
 
 
 def show(db, min_odds, top):
     now = datetime.now(UTC)
-    n, avg = db.execute("""SELECT COUNT(*), AVG(c) FROM (SELECT COUNT(*) c FROM strefa_coupons k JOIN strefa_legs USING(number)
+    n, avg = db.execute("""SELECT COUNT(*), AVG(c) FROM (SELECT COUNT(*) c FROM inspiracje_coupons k JOIN inspiracje_legs USING(number)
         WHERE k.odds >= ? GROUP BY number)""", (min_odds,)).fetchone()
     if not n:
-        print("Brak kuponow. Uruchom: python strefa.py pobierz")
+        print("Brak kuponow. Uruchom: python inspiracje.py pobierz")
         return 1
     print(f"Kuponow z kursem {min_odds:.0f}+: {n}, srednio {avg:.0f} zdarzen\n")
     ours = {(x.match, x.market, x.pick): x for x in find_legs(db, now)}

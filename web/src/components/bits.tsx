@@ -95,16 +95,42 @@ export function Note({ children, error }: { children: ReactNode; error?: boolean
   )
 }
 
-export function Title({ children, hint }: { children: ReactNode; hint: ReactNode }) {
+export function Title({ children, hint, sources }: { children: ReactNode; hint: ReactNode; sources?: (keyof typeof SOURCES)[] }) {
   return (
     <div className="mb-4">
       <h2 className="font-heading text-2xl font-bold">{children}</h2>
-      <p className="max-w-[70ch] text-muted-foreground">{hint}</p>
+      <p className="max-w-[120ch] text-muted-foreground">{hint}</p>
+      {sources && <Sources ids={sources} />}
     </div>
   )
 }
 
-// --- tabele, z ktorych wybiera sie typy (Kursy i Strefa) ---
+const SOURCES = {
+  sts: ["STS", "https://www.sts.pl"],
+  inspiracje: ["Inspiracje STS", "https://www.sts.pl/strefa-inspiracji/lobby"],
+  rynek: ["football-data.co.uk", "https://www.football-data.co.uk/"],
+  prosoccer: ["ProSoccer", "https://www.prosoccer.gr/en/football/predictions/"],
+  zulubet: ["Zulubet", "https://www.zulubet.com/"],
+} as const
+
+/** Skad pochodza dane na tej zakladce: nazwa z linkiem i to, na co wplywa. */
+function Sources({ ids }: { ids: (keyof typeof SOURCES)[] }) {
+  const { t } = useTranslation()
+  return (
+    <p className="mt-1 max-w-[120ch] text-sm text-muted-foreground">
+      <b className="font-semibold">{t("sources.label")}:</b>{" "}
+      {ids.map((id, i) => (
+        <span key={id}>
+          {i > 0 && "; "}
+          <a href={SOURCES[id][1]} target="_blank" rel="noreferrer" className="rounded-sm text-primary underline underline-offset-2">{SOURCES[id][0]}</a>{" "}
+          ({t(`sources.${id}`)})
+        </span>
+      ))}
+    </p>
+  )
+}
+
+// --- tabele, z ktorych wybiera sie typy (Kursy i Inspiracje) ---
 
 /** Puste albo blednie wpisane pole nie filtruje. */
 export const num = (s: string, empty: number) => {
@@ -132,7 +158,7 @@ export function SortHead<S extends string>({ id, sort, desc, click, right, child
 export function PickBox({ leg, slip }: { leg: Leg; slip: Slip }) {
   return (
     <input type="checkbox" checked={slip.has(key(leg))} onChange={() => slip.toggle(leg)}
-      aria-label={`${leg.name}, ${legText(leg)}`} className="block size-5 accent-primary" />
+      aria-label={`${leg.name}, ${legText(leg)}`} className="block size-6 accent-primary" />
   )
 }
 

@@ -14,7 +14,7 @@ type Group = {
 type Row = { name: string; count: number; done: number; hit: number; expected: number }
 type Source = { name: string; count: number; same: number; done: number; hit: number; sts: number }
 type Data = {
-  collected: Record<"runs" | "matches" | "odds" | "market" | "prosoccer" | "zulubet" | "statarea" | "strefa" | "strefa_legs" | "scores" | "mb", number> & { since: string | null }
+  collected: Record<"runs" | "matches" | "odds" | "market" | "prosoccer" | "zulubet" | "statarea" | "inspiracje" | "inspiracje_legs" | "scores" | "mb", number> & { since: string | null }
   coupons: Group[]
   picks: { all: Row; votes: Row[]; markets: Row[] }
   sources: Source[]
@@ -32,7 +32,7 @@ function Part({ title, hint, children }: { title: string; hint?: string; childre
   return (
     <section className="min-w-0">
       <h3 className="font-heading text-xl font-bold">{title}</h3>
-      {hint && <p className="max-w-[80ch] text-muted-foreground">{hint}</p>}
+      {hint && <p className="max-w-[120ch] text-muted-foreground">{hint}</p>}
       <div className="mt-3">{children}</div>
     </section>
   )
@@ -77,7 +77,7 @@ function CouponMoney({ groups }: { groups: Group[] }) {
   return (
     <>
       <Grid head={(["coupons", "played", "staked", "open", "won", "expected", "paid", "balance", "return"] as const).map((k) => t(`stats.col.${k}`))} rows={rows} />
-      <p className="mt-2 max-w-[80ch] text-muted-foreground">
+      <p className="mt-2 max-w-[120ch] text-muted-foreground">
         {t("stats.openWin", { win: zl(all.open_win), near: all.near })}
       </p>
     </>
@@ -134,7 +134,7 @@ export function Stats() {
           )}
           <Part title={t("stats.data")} hint={c.since ? t("stats.since", { date: date(c.since) }) : undefined}>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-lg border bg-card p-5 sm:grid-cols-3 lg:grid-cols-4">
-              {(["runs", "matches", "odds", "market", "scores", "prosoccer", "zulubet", "statarea", "strefa", "strefa_legs", "mb"] as const).map((k) => [k, c[k]] as const).map(([k, v]) => (
+              {(["runs", "matches", "odds", "market", "scores", "prosoccer", "zulubet", "statarea", "inspiracje", "inspiracje_legs", "mb"] as const).map((k) => [k, c[k]] as const).map(([k, v]) => (
                 <div key={k} className="flex flex-col-reverse justify-end"><dt className="text-sm text-muted-foreground">{t(`stats.collected.${k}`)}</dt><dd className="font-heading text-2xl font-bold">{n(v)}</dd></div>
               ))}
             </dl>

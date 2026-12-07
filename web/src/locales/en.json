@@ -10,7 +10,7 @@
   "tab": {
     "kursy": "Odds",
     "ako": "Accas",
-    "strefa": "Zone",
+    "inspiracje": "Inspirations",
     "kupony": "Slips",
     "symulator": "Simulator",
     "statystyki": "Statistics",
@@ -67,7 +67,7 @@
     "rozsadny bez zrodel": "sensible without sources",
     "odwazny bez zrodel": "bold without sources",
     "tasiemiec bez zrodel": "long shot without sources",
-    "popularne w strefie": "popular in the Zone",
+    "popularne w inspiracjach": "popular in Inspirations",
     "razem": "online and offline together",
     "online": "online slips",
     "offline": "offline slips"
@@ -247,18 +247,18 @@
     "hint": "What the program does on its own, without clicking. It never places a real bet at STS.",
     "loading": "Checking the schedule…",
     "collect": "Data download",
-    "windowsOnly": "Automation currently works only on Windows. Here, click “Refresh data” at the top of the page. It downloads everything, including Zone slips.",
-    "missing": "There is no automation on this computer. Once created, Windows will download odds, results, predictions and Zone slips every day, even when this program is closed. You can set the hours right after.",
+    "windowsOnly": "Automation currently works only on Windows. Here, click “Refresh data” at the top of the page. It downloads everything, including Inspirations slips.",
+    "missing": "There is no automation on this computer. Once created, Windows will download odds, results, predictions and Inspirations slips every day, even when this program is closed. You can set the hours right after.",
     "creating": "Creating…",
     "create": "Create automation",
-    "collectInfo": "This automation downloads odds, results, predictions and Zone slips. Windows Task Scheduler runs it (task “akubetlab”), so it works even when this program is closed.",
+    "collectInfo": "This automation downloads odds, results, predictions and Inspirations slips. Windows Task Scheduler runs it (task “akubetlab”), so it works even when this program is closed.",
     "daily": "Every day at",
     "hour": "Time {{n}}",
     "removeHour": "Remove time {{time}}",
     "addHour": "Add time",
     "hoursInfo": "At most 6 times a day. You must be signed in to Windows. If the computer is off at that time, data is downloaded once it is switched on. The times apply only to this computer.",
-    "strefa": "New Zone slips each time",
-    "strefaHint": "From 0 to 100, 0 switches it off. Each slip takes 3 seconds so STS does not block us.",
+    "inspiracje": "New slips from Inspirations each time",
+    "inspiracjeHint": "From 0 to 100, 0 switches it off. Each slip takes 3 seconds so STS does not block us.",
     "remove": "Remove automation from Windows",
     "removeAsk": "Remove the automation? Collected data and slips stay, and you can create it again.",
     "simInfo": "After every data download, including the “Refresh data” button, it plays on paper and settles slips.",
@@ -293,7 +293,7 @@
     "ProSoccer": "ProSoccer",
     "Zulubet": "Zulubet",
     "Statarea": "Statarea",
-    "Strefa": "Zone",
+    "Inspiracje": "Inspirations",
     "cena": "value",
     "bez poparcia": "no support",
     "ze sprzeciwem": "with objection",
@@ -365,13 +365,13 @@
       "prosoccer": "ProSoccer predictions",
       "zulubet": "Zulubet predictions",
       "statarea": "Statarea predictions",
-      "strefa": "Zone slips",
-      "strefa_legs": "Picks from those slips",
+      "inspiracje": "Slips from Inspirations",
+      "inspiracje_legs": "Picks from those slips",
       "mb": "Database size in MB"
     }
   },
-  "strefa": {
-    "title": "Inspiration Zone",
+  "inspiracje": {
+    "title": "Inspirations",
     "hint": "Tick picks to put them on the yellow slip. What other players repeat shows popularity, not accuracy.",
     "minOdds": "Slips with odds from",
     "total": "in database: {{n}}",
@@ -384,12 +384,12 @@
     "title": "Acca suggestions",
     "hint": "A pick gets on the list with a chance of at least {{p}} and odds of at least {{odds}}, backed by at least two sources with none against. Zulubet can only reject a pick and publishes predictions only around match day. We do not check news or line-ups yet.",
     "loading": "Collecting source votes…",
-    "empty": "Too few picks with source agreement, probably because player slips are missing. Automation downloads them (Automation tab); on Mac and Linux use the “Refresh data” button.",
+    "empty": "Too few picks with source agreement to build a slip.",
     "fromOdds": "from odds {{p}}",
-    "strefa": "Zone slips: {{n}}",
+    "inspiracje": "slips in Inspirations: {{n}}",
     "value": "STS pays more than the market",
     "only": "{{src}} gives only {{p}}",
-    "strefaAgainst": "Zone players more often bet the opposite",
+    "inspiracjeAgainst": "players in Inspirations more often bet the opposite",
     "rejected": "Rejected because a source objected: {{n}}",
     "style": {
       "rozsadny": "Sensible",
@@ -405,12 +405,16 @@
     "win": "win",
     "avg": "On average {{avg}} comes back.",
     "restore": "Restore removed ({{n}})",
-    "removeLabel": "Remove from suggestion: {{name}}"
+    "removeLabel": "Remove from suggestion: {{name}}",
+    "why_one": "{{count}} pick has a chance from {{p}} and odds from {{odds}}.",
+    "why_other": "{{count}} picks have a chance from {{p}} and odds from {{odds}}.",
+    "whyVotes": "{{one}} have one vote for; the required {{need}} votes with no objection: {{ready}}.",
+    "whyProsoccer": "{{n}} of {{of}} have a ProSoccer prediction, because it publishes them only around match day. Most suggestions usually appear before the weekend, when there are the most player slips and predictions."
   },
   "ticket": {
     "title": "Your slip",
     "clear": "Clear",
-    "empty": "Tick picks in the Odds or Zone tab to build your own slip. Ready suggestions can be played straight from the Accas tab.",
+    "empty": "Tick picks in the Odds or Inspirations tab to build your own slip. Ready suggestions can be played straight from the Accas tab.",
     "remove": "Remove {{name}}",
     "checkFailed": "Could not check the odds at STS.",
     "oddsFrom": "Odds from",
@@ -492,6 +496,7 @@
     "version": "Version {{v}}",
     "changesPl": "The changelog is kept in Polish.",
     "titles": {
+      "projekt": "About the project",
       "start": "Getting started",
       "uruchamianie": "Launching and settings",
       "czat": "AI chat",
@@ -501,12 +506,13 @@
       "typy": "How picks are chosen",
       "slowa": "What the numbers mean",
       "pliki": "Files and problems",
-      "zmiany": "Changelog"
+      "zmiany": "Changelog",
+      "licencja": "Licence and author"
     },
     "start": [
       "Check the age of the odds at the top. After 12 hours they are too old, so click “Refresh data”. Hover over a single price to see its age.",
       "The program checks the odds on the yellow slip at STS every 30 seconds and once more when you click “Play”. If any change, it shows you first.",
-      "Take a suggestion from the Accas tab or tick your own picks in Odds or Zone.",
+      "Take a suggestion from the Accas tab or tick your own picks in Odds or Inspirations.",
       "Set the stake and choose “Play offline” if you only want to test an idea.",
       "“Play online” saves the slip and shows links to the matches. You place the bet at STS yourself.",
       "Results arrive with the next data download and slips settle on their own."
@@ -539,7 +545,7 @@
         "Ready suggestions: sensible (up to 8 picks), bold (up to 12) and long shot (up to 30). You can remove a pick and change the stake."
       ],
       [
-        "Zone",
+        "Inspirations",
         "Picks that repeat on other STS players' slips."
       ],
       [
@@ -562,7 +568,7 @@
     "flow": [
       [
         "Start",
-        "Windows Task Scheduler starts the download at the times from the Automation tab. “Refresh data” does the same, but without new Zone slips."
+        "Windows Task Scheduler starts the download at the times from the Automation tab. “Refresh data” does the same, but without new Inspirations slips."
       ],
       [
         "Download",
@@ -598,7 +604,7 @@
           "The price on the slip. When there are no market odds, also the chance."
         ],
         [
-          "STS Inspiration Zone",
+          "STS Inspirations",
           "player slips, without personal data",
           "A vote for when a pick is on at least 2 slips. A vote against when the opposite pick is played more often."
         ],
@@ -629,7 +635,7 @@
       "intro": "A pick gets into the Acca suggestions when it meets all conditions:",
       "rules": [
         "a chance of at least 60% and odds of at least 1.30,",
-        "at least 2 votes for from: ProSoccer, Zone, value,",
+        "at least 2 votes for from: ProSoccer, Inspirations, value,",
         "no vote against,",
         "only one pick per match and never “12”, meaning “no draw”."
       ],
@@ -686,11 +692,36 @@
         "“Refresh data” does not work",
         "The message “The program is not responding” while the program is running usually means an ad blocker in the browser. Turn it off for 127.0.0.1."
       ]
-    ]
+    ],
+    "about": {
+      "intro": "AkuBetLab is a private hobby project, not a service or advice. It is a just-for-fun helper for building accumulator (acca) slips at STS (only there for now): it collects odds, compares them with other sources and shows how different ways of playing would turn out.",
+      "does": [
+        "works out the chance of each pick from odds without the bookmaker's margin,",
+        "checks whether other sources (ProSoccer, player slips from Inspirations, average market odds, Zulubet) agree or object,",
+        "builds acca suggestions and shows their chance and average return after tax,",
+        "remembers your slips and settles them itself, with separate online and offline balances,",
+        "lets you play “on paper” (offline) without spending money,",
+        "compares strategies in the simulator and shows how accurate the sources are in Statistics,",
+        "answers questions in the AI chat if you add your own key."
+      ],
+      "limits": "The program never places bets by itself and does not promise winnings. The bookmaker builds in a margin and winnings are taxed, so in the long run the average player loses. Past results do not predict the future.",
+      "warn_title": "Play responsibly",
+      "warn": [
+        "Do not use the program to make money from gambling or to chase losses. It is a tool for fun and learning.",
+        "Gambling is for adults only (18+) and is addictive.",
+        "Only stake amounts whose loss will not hurt you or your family. Set a limit in advance and stick to it.",
+        "If playing stops being fun, stop and ask for help: a doctor, an addiction clinic or a support group. STS also lets you set limits and self-exclusion on your account.",
+        "Polish helpline for behavioural addictions (including gambling) and their families: 801 889 880, daily 17:00–22:00 (in Polish)."
+      ],
+      "license": "The program is released under the MIT licence: you may use, copy and change it, also in other projects, as long as you keep the author and licence notice. It is provided “as is”, without any warranty, and the author is not responsible for decisions or losses related to its use.",
+      "author": "Author",
+      "contact": "Contact",
+      "coffeeText": "The program is free. If you find it useful, you can buy me a coffee:"
+    }
   },
   "step": {
     "mecze STS": "STS matches",
-    "Strefa Inspiracji": "Inspiration Zone",
+    "Inspiracje": "Inspirations",
     "rynek": "market odds",
     "ProSoccer": "ProSoccer",
     "Zulubet": "Zulubet",
@@ -700,7 +731,18 @@
     "kupony": "slips",
     "symulator": "simulator",
     "STS": "STS",
-    "kupony ze Strefy": "Zone slips",
+    "kupony z Inspiracji": "slips from Inspirations",
     "zbieranie": "data download"
-  }
+  },
+  "sources": {
+    "label": "Data sources",
+    "sts": "matches and the odds on the slip",
+    "inspiracje": "other players' slips: a vote for or against",
+    "rynek": "average odds of many bookmakers: the chance and the “value” vote",
+    "prosoccer": "predictions in percent: a vote for or against",
+    "zulubet": "result predictions: only a vote against"
+  },
+  "skip": "Skip to content",
+  "tabsLeft": "Previous tabs",
+  "tabsRight": "Next tabs"
 }

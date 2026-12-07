@@ -133,6 +133,7 @@ def test_simulator_coupons_stay_out_of_history(client):
     assert [x["id"] for x in client.get("/api/coupons?simulator=true").json()] == [cid]
     assert client.get("/api/simulator").json()[0]["coupons"] == 1
     assert client.get("/api/simulator?mine=true").json() == []
+    assert set(client.get("/api/proposals/why").json()) == {"candidates", "one", "ready", "prosoccer", "need"}
 
 
 def test_coupon_can_be_deleted(client):
@@ -176,17 +177,17 @@ def test_automation_is_validated_and_saved(client, tmp_path, monkeypatch):
     monkeypatch.setattr(api, "CACHE", tmp_path)
     (tmp_path / "harmonogram.log").write_text("2026-12-04 10:00:01\n[BLAD] Zulubet: x\n[ok]   symulator: brak\n", "utf-8")
     a = client.get("/api/automation").json()
-    assert (a["strefa"], a["coupons"], a["times"]) == (60, 1, ["10:00"])
+    assert (a["inspiracje"], a["coupons"], a["times"]) == (60, 1, ["10:00"])
     assert a["last"] == dict(at="2026-12-04T10:00:01", finished=True, failed=["Zulubet"])
-    new = dict(enabled=False, times=["17:30", "09:00", "17:30"], strefa=0, simulator=True, coupons=3, stake=5, off=["tasiemiec"])
-    for bad in (dict(times=["25:00"]), dict(times=["10:00 -Off"]), dict(times=[]), dict(strefa=500), dict(off=["x"]), dict(stake=0)):
+    new = dict(enabled=False, times=["17:30", "09:00", "17:30"], inspiracje=0, simulator=True, coupons=3, stake=5, off=["tasiemiec"])
+    for bad in (dict(times=["25:00"]), dict(times=["10:00 -Off"]), dict(times=[]), dict(inspiracje=500), dict(off=["x"]), dict(stake=0)):
         assert client.put("/api/automation", json=new | bad).status_code == 422
     assert client.put("/api/automation", json=new, headers={"origin": "https://zla-strona.pl"}).status_code == 403
     assert calls == [("-Show",)]
     assert client.put("/api/automation", json=new).status_code == 200
     assert calls[2] == ("-Times", "09:00,17:30", "-Off")
     a = client.get("/api/automation").json()
-    assert (a["strefa"], a["coupons"], a["stake"], a["off"]) == (0, 3, 5, ["tasiemiec"])
+    assert (a["inspiracje"], a["coupons"], a["stake"], a["off"]) == (0, 3, 5, ["tasiemiec"])
     state["exists"] = False
     calls.clear()
     client.put("/api/automation", json=new)

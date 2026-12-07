@@ -28,7 +28,7 @@ i układa kupony AKO za 2–5 zł. Przygotowuje koszyk w STS, a zakład zawsze s
 | Źródło | Rola | Uwagi |
 |---|---|---|
 | STS, kanał danych | kurs do gry | websocket bez logowania, wszystkie rynki meczu; opis w CLAUDE.md |
-| STS, Strefa Inspiracji | kandydaci, popularność | skuteczność gracza to nie zysk |
+| STS, Inspiracje STS | kandydaci, popularność | skuteczność gracza to nie zysk |
 | ProSoccer.gr | sygnał z wagą z historii | bywa zbyt pewny siebie; archiwum nie działa, są kopie w Wayback |
 | football-data.co.uk | punkt odniesienia, backtest | historia i nadchodzące kursy |
 | Understat | xG | parser do sprawdzenia |
@@ -41,7 +41,7 @@ i układa kupony AKO za 2–5 zł. Przygotowuje koszyk w STS, a zakład zawsze s
 - [ ] **2. Generator AKO:** `ako.py` składa AKO z 19 lig i 8 rynków według zgody źródeł,
   zapisuje i rozlicza na papierze. Zostało: kontrola na piątkowych kursach.
 - [ ] **3. Claude:** rozmowa, filtr newsów, uzasadnienia.
-- [ ] **4. Strefa Inspiracji:** ranking graczy według zysku, rozliczanie typów.
+- [ ] **4. Inspiracje STS:** ranking graczy według zysku, rozliczanie typów.
 - [ ] **5. Koszyk STS:** wypełnianie kuponu przez Playwright.
 - [ ] **6. Symulator, historia, front:** szczegóły i kolejność w [BACKLOG.md](BACKLOG.md).
 
@@ -54,7 +54,7 @@ MVP to etapy 0–3.
 3. Potem symulacja AKO z podatkiem 12%, porównana z losowym wyborem i samymi faworytami.
    Wynik: ROI z przedziałem niepewności i najdłuższa seria strat.
 4. ProSoccer osobno, na kopiach z Wayback (wyrywkowe, wynik orientacyjny).
-5. Claude i Strefa tylko na bieżąco: każdy kupon zapisany z filtrem i bez.
+5. Claude i Inspiracje tylko na bieżąco: każdy kupon zapisany z filtrem i bez.
 
 Próg: `iloczyn(szansa × kurs) × 0,88 > 1`. Dla 5 zdarzeń każdy kurs musi być średnio
 o ok. 2,6% wyższy od uczciwego. Jeśli przewagi nie ma, narzędzie mówi to wprost.
@@ -73,7 +73,7 @@ Cenę STS zastępuje Bet365, bo archiwum kursów STS nie mamy. Ekstraklasa tylko
   stratę, a wycena kursami zamknięcia daje 0,82 i 0,79. To szczęście, nie przewaga.
 
 Wniosek: szanse w etapie 2 bierzemy z rynku bez marży, a typy wybieramy tam, gdzie STS płaci najbliżej
-uczciwego kursu. Model Dixon-Coles nie wybiera typów. ProSoccer, Strefa i Claude muszą dopiero pokazać
+uczciwego kursu. Model Dixon-Coles nie wybiera typów. ProSoccer, Inspiracje i Claude muszą dopiero pokazać
 na bieżących danych, że coś dodają. Sezon 2025/26 jest zużyty: następny test tylko na nowych meczach.
 
 ## Ustalenia dla wysokich AKO (3.12.2026)
@@ -82,7 +82,7 @@ na bieżących danych, że coś dodają. Sezon 2025/26 jest zużyty: następny t
   1,7–2,5: 1,21 zł, 2,5–4,0: 1,37 zł. Im mniej zdarzeń, tym mniej razy płacimy marżę.
 - ProSoccer (`prosoccer_history.py`, 5632 mecze z Wayback, 2019–2026): waga obok kursów ok. zero; typy 72%+ wchodzą
   w 60%, jak wskazują kursy. Pokazujemy go, ale nie wpływa na wybór.
-- Strefa Inspiracji: `/strefa-inspiracji/kupony` ma pełną treść kuponów (`.bet-ticket-short`) i filtr kursu 2–10 000,
+- Inspiracje STS: `/strefa-inspiracji/kupony` ma pełną treść kuponów (`.bet-ticket-short`) i filtr kursu 2–10 000,
   ale ładuje ją JavaScript (potrzebny Playwright). 227 najczęściej kopiowanych z kursem 100+: mediana 19 zdarzeń,
   kurs ok. 1200, połowa zdarzeń poniżej 1,27.
 

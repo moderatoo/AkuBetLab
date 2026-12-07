@@ -10,13 +10,13 @@ poza nazwami rynków STS).
 |---|---|
 | `collect.py` | zbieranie do SQLite, schemat bazy (`SCHEMA`), ligi (`LEAGUES`), rynki (`MARKETS`), łączenie nazw drużyn |
 | `ako.py` | szanse, ranking kursów, składanie AKO, kupony na papierze i ich rozliczanie |
-| `strefa.py` | kupony ze Strefy Inspiracji: pobieranie i najczęstsze typy |
+| `inspiracje.py` | kupony z Inspiracji STS (dawniej Strefa): pobieranie i najczęstsze typy |
 | `stats.py` | zakładka Statystyki: kupony, trafność typów i źródeł (zawsze na tych samych meczach co kursy) |
 | `ai.py` | czat AI: dostawcy (Claude przez SDK, OpenAI przez Responses API, reszta przez chat/completions), klucze, narzędzia |
 | `AkuBetLab.bat` | uruchamianie bez konsoli: venv w `%LOCALAPPDATA%\akubetlab\venv`, biblioteki, serwer |
 | `api.py` | FastAPI: lokalne API i serwowanie `web/dist` |
 | `web/` | front: React, Vite, Tailwind 4, shadcn/ui (Radix); kolory w `src/index.css`, typy i formaty w `src/lib/api.ts` |
-| `harmonogram.ps1` | zadanie Windows „akubetlab”: `collect.py codziennie` (Strefa, potem zwykła zbiórka) o ustawionych godzinach, log `%LOCALAPPDATA%\akubetlab\harmonogram.log` |
+| `harmonogram.ps1` | zadanie Windows „akubetlab”: `collect.py codziennie` (Inspiracje, potem zwykła zbiórka) o ustawionych godzinach, log `%LOCALAPPDATA%\akubetlab\harmonogram.log` |
 | `backtest.py` | backtest (numpy, tylko do badań); program liczy marżę i podatki w `ako.fair` i `ako.payout`, bez ciężkich bibliotek |
 | `prosoccer_history.py` | jednorazowa ocena ProSoccer na kopiach z Wayback |
 | `start.py`, `akubetlab.spec`, `sprawdz_paczke.py`, `.github/workflows/paczki.yml` | gotowe paczki na Windows, Maca i Linuksa; `requirements.txt` to tylko program, reszta w `requirements-dev.txt` |
@@ -25,7 +25,7 @@ poza nazwami rynków STS).
 | `BACKLOG.md` | co dalej i w jakiej kolejności |
 
 Baza: SQLite w `data/akubetlab.db` (w katalogu projektu, więc kopiuje ją OneDrive; git ją ignoruje). Tabele: `matches`, `odds` (1X2 i 2,5 gola wg źródła),
-`sts_odds` (wszystkie rynki STS), `prosoccer`, `forecasts` (Zulubet, Statarea), `sts_popular`, `sts_tipsters`, `coupons` (nasze), `strefa_coupons`, `strefa_legs`. Testy: `python -m pytest -q`. Komendy dla użytkownika: `README.md`.
+`sts_odds` (wszystkie rynki STS), `prosoccer`, `forecasts` (Zulubet, Statarea), `sts_popular`, `sts_tipsters`, `coupons` (nasze), `inspiracje_coupons`, `inspiracje_legs`. Testy: `python -m pytest -q`. Komendy dla użytkownika: `README.md`.
 
 ## Zasady, których nie wolno złamać
 
@@ -38,7 +38,7 @@ Baza: SQLite w `data/akubetlab.db` (w katalogu projektu, więc kopiuje ją OneDr
 - Bonusy i promocje STS (Game Changer, SuperOferta itd.) są poza zakresem.
 - Sezon 2025/26 był testem końcowym i jest zużyty. Nie stroić na nim niczego.
 - Nie obiecywać przewagi. Pokazywać szansę i średni zwrot po podatku.
-- Strefa: jeden kupon na 3 sekundy, bez powtórek, limit na uruchomienie, stop przy pierwszej odmowie. Nie omijać blokad STS.
+- Inspiracje: jeden kupon na 3 sekundy, bez powtórek, limit na uruchomienie, stop przy pierwszej odmowie. Nie omijać blokad STS.
   Danych graczy nie zapisywać.
 
 ## Jak działa wycena
@@ -50,7 +50,7 @@ Baza: SQLite w `data/akubetlab.db` (w katalogu projektu, więc kopiuje ją OneDr
   Z początku listy powstają: rozsądny (8), odważny (12), tasiemiec (do 30).
 - Zulubet ma tylko głos przeciw: rynek „Mecz”, szansa z kursów od 60%, a on daje poniżej 50%. Statarea jest zbierana bez głosu, do oceny.
   Obie są w `forecasts` (ostatnia prognoza sprzed meczu). Nowe źródło dostaje głos dopiero po sprawdzeniu na wynikach.
-- Mecze piłkarskie z kuponów Strefy dochodzą do `matches` także spoza `LEAGUES` (liga to wtedy „kraj, rozgrywki”), bez limitu 4 dni.
+- Mecze piłkarskie z kuponów z Inspiracji dochodzą do `matches` także spoza `LEAGUES` (liga to wtedy „kraj, rozgrywki”), bez limitu 4 dni.
   ProSoccer łączy się z nimi po samych nazwach i godzinie, z ostrzejszym progiem. Wyniki dokłada Statarea (`collect_scores`, tabela `results`): puchary tylko z naszych kuponów i gdy przebieg meczu nie wychodzi poza 90 minut.
   Brakujący wynik użytkownik wpisuje ręcznie (`results`). Mecz, który się nie odbył, oznacza sam (`ako.VOID`, kurs 1,00); każda taka zmiana idzie przez `ako.set_result`, które liczy kupony od nowa.
 - Szansa liczona jest zawsze z kursów. Głosy źródeł decydują o wyborze, ale jej nie podnoszą: na historii ProSoccer nic nie dodawał.

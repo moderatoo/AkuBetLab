@@ -56,9 +56,9 @@ def test_every_collected_market_can_be_settled():
 
 
 def test_opinions():
-    assert ako.opinions(.7, .75, .97, "STS", 3, 0) == (["ProSoccer", "Strefa"], [])
+    assert ako.opinions(.7, .75, .97, "STS", 3, 0) == (["ProSoccer", "Inspiracje"], [])
     assert ako.opinions(.8, .64, .97, "STS", 0, 0) == ([], ["ProSoccer"])  # 60%+, ale 16 pkt mniej niz kursy
-    assert ako.opinions(.7, None, 1.02, "rynek", 1, 4) == (["cena"], ["Strefa"])
+    assert ako.opinions(.7, None, 1.02, "rynek", 1, 4) == (["cena"], ["Inspiracje"])
     assert ako.opinions(.74, .70, .97, "STS", 0, 0, ako.PS_YES_DC) == ([], [])
     assert ako.opinions(.7, None, 1.02, "STS", 1, 1) == ([], [])
 
@@ -67,7 +67,7 @@ def test_zulubet_can_only_object():
     assert ako.opinions(.65, None, .97, "STS", 0, 0, zulu=.49) == ([], ["Zulubet"])
     assert ako.opinions(.65, None, .97, "STS", 0, 0, zulu=.80) == ([], [])
     assert ako.opinions(.40, None, .97, "STS", 0, 0, zulu=.20) == ([], [])  # sprawdzone tylko dla typow od 60%
-    legs = [leg("a", .7, przeciw=["Zulubet"]), leg("b", .7), leg("c", .7, ("Strefa",), ["Zulubet"])]
+    legs = [leg("a", .7, przeciw=["Zulubet"]), leg("b", .7), leg("c", .7, ("Inspiracje",), ["Zulubet"])]
     assert [x.match for x in ako.rejected(legs)] == ["a"]
 
 
@@ -79,12 +79,12 @@ def test_zulubet_forecast_reaches_only_match_result(db):
     assert x["f2", "Podwójna szansa", "1X"].przeciw == [] and x["f4", "Mecz", "1"].zulu is None
 
 
-def leg(match, p, za=("ProSoccer", "Strefa"), przeciw=(), odds=1.4):
+def leg(match, p, za=("ProSoccer", "Inspiracje"), przeciw=(), odds=1.4):
     return ako.Leg(match, "E0", "2026-12-05T15:00:00Z", "H - A", "Mecz", "1", odds, p, None, p * odds, "STS", 0, list(za), list(przeciw))
 
 
 def test_ranking_wants_support_and_one_pick_per_match():
-    legs = [leg("a", .75), leg("a", .70, ("ProSoccer", "Strefa", "cena")), leg("b", .72), leg("c", .9, ("ProSoccer",)), leg("d", .8, przeciw=["Strefa"]),
+    legs = [leg("a", .75), leg("a", .70, ("ProSoccer", "Inspiracje", "cena")), leg("b", .72), leg("c", .9, ("ProSoccer",)), leg("d", .8, przeciw=["Inspiracje"]),
             leg("e", .59), leg("f", .8, odds=1.29)]
     assert [(x.match, x.p) for x in ako.ranking(legs)] == [("a", .70), ("b", .72)]
     assert [x.match for x in ako.ranking(legs, sources=False)] == ["c", "d", "a", "b"]
@@ -97,11 +97,11 @@ def test_coupon_lengths_come_from_available_picks():
     assert sizes(20) == {"rozsadny": 8, "odwazny": 12, "tasiemiec": 20}
 
 
-def test_strefa_votes_reach_the_leg(db):
+def test_inspiracje_votes_reach_the_leg(db):
     for number in "123":
-        db.execute("INSERT INTO strefa_legs VALUES(?,0,'f2','','','','','Mecz','2',3.6)", (number,))
+        db.execute("INSERT INTO inspiracje_legs VALUES(?,0,'f2','','','','','Mecz','2',3.6)", (number,))
     x = {(x.market, x.pick): x for x in ako.find_legs(db, NOW) if x.match == "f2"}
-    assert x["Mecz", "2"].za == ["Strefa"] and x["Mecz", "1"].przeciw == x["Podwójna szansa", "1X"].przeciw == ["Strefa"]
+    assert x["Mecz", "2"].za == ["Inspiracje"] and x["Mecz", "1"].przeciw == x["Podwójna szansa", "1X"].przeciw == ["Inspiracje"]
     assert x["Podwójna szansa", "X2"].przeciw == []
 
 
@@ -129,9 +129,9 @@ def test_settlement(db):
 
 def test_simulator_plays_each_strategy_once_a_day_on_near_matches(db):
     legs = [leg(str(i), .7) for i in range(5)] + [leg("later", .9)._replace(kickoff="2026-12-06T15:00:00Z")]
-    legs = [x._replace(strefa=3) for x in legs]
+    legs = [x._replace(inspiracje=3) for x in legs]
     now = datetime(2026, 12, 5, 9, tzinfo=timezone.utc)
-    assert ako.simulate(db, now, legs) == ["rozsadny", "rozsadny bez zrodel", "popularne w strefie"]
+    assert ako.simulate(db, now, legs) == ["rozsadny", "rozsadny bez zrodel", "popularne w inspiracjach"]
     assert ako.simulate(db, now, legs) == []
     assert ako.simulate(db, datetime(2026, 12, 4, 23, 30, tzinfo=timezone.utc), legs) == []  # w Polsce to juz 5 grudnia
     assert all("later" not in x for x, in db.execute("SELECT legs FROM coupons"))

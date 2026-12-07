@@ -14,7 +14,7 @@ export type Leg = {
   ps: number | null
   value: number
   src: string
-  strefa: number
+  inspiracje: number
   za: string[]
   przeciw: string[]
   zulu: number | null
@@ -24,7 +24,7 @@ export type Leg = {
 export type Summary = { odds: number; p: number; win: number; avg: number }
 export type Priced = Summary & { picks: Leg[] }
 export type Proposal = { style: string; picks: Leg[] }
-export type StrefaRow = Omit<Leg, "p" | "ps" | "value" | "src" | "strefa" | "za" | "przeciw" | "zulu" | "ts" | "first"> & { count: number; ours: Leg | null }
+export type InspiracjeRow = Omit<Leg, "p" | "ps" | "value" | "src" | "inspiracje" | "za" | "przeciw" | "zulu" | "ts" | "first"> & { count: number; ours: Leg | null }
 export type Coupon = {
   id: number
   ts: string
@@ -137,7 +137,7 @@ const named = (group: "market" | "pick" | "style" | "src" | "step", x: string) =
 export const marketName = (m: string) => named("market", m)
 export const pickName = (p: string) => named("pick", p)
 export const styleName = (s: string) => named("style", s)
-/** Zrodla i grupy poparcia z stats.py (np. "Strefa", "bez poparcia"). */
+/** Zrodla i grupy poparcia z stats.py (np. "Inspiracje", "bez poparcia"). */
 export const sourceName = (s: string) => named("src", s)
 /** Kroki pobierania danych z collect.py, np. w liscie bledow. */
 export const stepNames = (xs: string[]) => xs.map((x) => named("step", x)).join(", ")

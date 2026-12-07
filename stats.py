@@ -16,7 +16,7 @@ def collected(db):
         market=one("SELECT COUNT(*) FROM odds"), prosoccer=one("SELECT COUNT(*) FROM prosoccer"),
         zulubet=one("SELECT COUNT(*) FROM forecasts WHERE source = 'zulubet'"),
         statarea=one("SELECT COUNT(*) FROM forecasts WHERE source = 'statarea'"),
-        strefa=one("SELECT COUNT(*) FROM strefa_coupons"), strefa_legs=one("SELECT COUNT(*) FROM strefa_legs"),
+        inspiracje=one("SELECT COUNT(*) FROM inspiracje_coupons"), inspiracje_legs=one("SELECT COUNT(*) FROM inspiracje_legs"),
         scores=len(ako.load_scores(db)), mb=(DATA / "akubetlab.db").stat().st_size / 1e6 if (DATA / "akubetlab.db").exists() else 0)
 
 
@@ -62,7 +62,7 @@ def picks(db, scores):
     xs, markets = list(seen.values()), defaultdict(list)
     for x in xs:
         markets[x["market"]].append(x)
-    votes = [row(v, [x for x in xs if v in x["za"]]) for v in ("ProSoccer", "Strefa", "cena")]
+    votes = [row(v, [x for x in xs if v in x["za"]]) for v in ("ProSoccer", "Inspiracje", "cena")]
     votes += [row("bez poparcia", [x for x in xs if not x["za"]]), row("ze sprzeciwem", [x for x in xs if x["przeciw"]])]
     return dict(all=row("wszystkie", xs), votes=votes, markets=sorted((row(k, v) for k, v in markets.items()), key=lambda r: -r["count"]))
 
@@ -76,15 +76,15 @@ def sources(db, scores):
     for name in ("Zulubet", "Statarea"):
         tips[name] = {m: best(ps) for m, *ps in db.execute("SELECT match_id, p1, px, p2 FROM forecasts WHERE source = ?", (name.lower(),))}
     played = defaultdict(Counter)
-    for m, pick, n in db.execute("""SELECT match_id, pick, COUNT(DISTINCT number) FROM strefa_legs
+    for m, pick, n in db.execute("""SELECT match_id, pick, COUNT(DISTINCT number) FROM inspiracje_legs
             WHERE market = 'Mecz' AND match_id IS NOT NULL GROUP BY match_id, pick"""):
         if pick in RESULTS:
             played[m][pick] = n
-    tips["Strefa"] = {}
+    tips["Inspiracje"] = {}
     for m, c in played.items():
         top = c.most_common(2)
         if len(top) == 1 or top[0][1] > top[1][1]:  # remis glosow to brak zdania
-            tips["Strefa"][m] = top[0][0]
+            tips["Inspiracje"][m] = top[0][0]
     odds = defaultdict(dict)
     for m, pick, price in db.execute("""SELECT s.match_id, s.pick, s.odds FROM sts_odds s
             JOIN (SELECT o.match_id, MAX(o.ts) AS ts FROM sts_odds o JOIN matches m ON m.id = o.match_id

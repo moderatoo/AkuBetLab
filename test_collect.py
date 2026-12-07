@@ -126,17 +126,17 @@ def test_market_time_is_converted_from_uk():
     assert r["kickoff"].hour == 14 and r["Avg"] == (2, 3, 4, None, None)
 
 
-def test_daily_collects_even_when_strefa_fails(tmp_path, monkeypatch):
-    import strefa
+def test_daily_collects_even_when_inspiracje_fails(tmp_path, monkeypatch):
+    import inspiracje
     def boom(db, limit):
         raise RuntimeError("awaria")
     done = []
     monkeypatch.setattr(c, "DATA", tmp_path)
-    monkeypatch.setattr(strefa, "download", boom)
+    monkeypatch.setattr(inspiracje, "download", boom)
     monkeypatch.setattr(c, "collect", lambda: done.append(1) or 0)
     assert c.daily() == 1 and done == [1]
-    c.save_settings(c.connect(), c.SETTINGS | dict(strefa=0))
-    assert c.daily() == 0 and done == [1, 1]  # wylaczona Strefa nie jest pytana
+    c.save_settings(c.connect(), c.SETTINGS | dict(inspiracje=0))
+    assert c.daily() == 0 and done == [1, 1]  # wylaczone Inspiracje nie sa pytane
 
 
 def test_statarea_scores_count_only_90_minutes():
@@ -148,3 +148,16 @@ def test_statarea_scores_count_only_90_minutes():
     assert c.parse_statarea_scores(row % "<div class='cancel'>aban</div>") == []
     assert c.within_90("<b>24'</b> X <b>90+3'</b> Y") and not c.within_90("<b>24'</b> X <b>104'</b> Y") and not c.within_90("brak przebiegu")
     assert not c.within_90("<b>24&prime;</b> X <b>104&prime;</b> Y") and not c.within_90("<b>24'</b> X AET")
+
+
+def test_old_strefa_database_is_renamed():
+    db = sqlite3.connect(":memory:")
+    db.executescript("""CREATE TABLE strefa_coupons(number TEXT PRIMARY KEY); CREATE TABLE strefa_legs(number TEXT REFERENCES strefa_coupons(number));
+        CREATE TABLE coupons(style TEXT, legs TEXT); CREATE TABLE settings(name TEXT PRIMARY KEY, value TEXT);
+        INSERT INTO strefa_coupons VALUES('k1'); INSERT INTO coupons VALUES('popularne w strefie', '[{"strefa": 3, "za": ["Strefa"]}]');
+        INSERT INTO settings VALUES('strefa', '20'), ('off', '["popularne w strefie"]');""")
+    c.rename_strefa(db)
+    c.rename_strefa(db)  # drugi raz nic nie psuje
+    assert db.execute("SELECT * FROM inspiracje_coupons").fetchall() == [("k1",)]
+    assert db.execute("SELECT * FROM coupons").fetchone() == ("popularne w inspiracjach", '[{"inspiracje": 3, "za": ["Inspiracje"]}]')
+    assert dict(db.execute("SELECT * FROM settings")) == {"inspiracje": "20", "off": '["popularne w inspiracjach"]'}

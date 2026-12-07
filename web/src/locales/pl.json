@@ -10,7 +10,7 @@
   "tab": {
     "kursy": "Kursy",
     "ako": "AKO",
-    "strefa": "Strefa",
+    "inspiracje": "Inspiracje",
     "kupony": "Kupony",
     "symulator": "Symulator",
     "statystyki": "Statystyki",
@@ -71,7 +71,7 @@
     "rozsadny bez zrodel": "rozsądny bez źródeł",
     "odwazny bez zrodel": "odważny bez źródeł",
     "tasiemiec bez zrodel": "tasiemiec bez źródeł",
-    "popularne w strefie": "popularne w Strefie",
+    "popularne w inspiracjach": "popularne w Inspiracjach",
     "razem": "online i offline razem",
     "online": "kupony online",
     "offline": "kupony offline"
@@ -251,18 +251,18 @@
     "hint": "Co program robi sam, bez klikania. Prawdziwego zakładu w STS nie stawia nigdy.",
     "loading": "Sprawdzam harmonogram…",
     "collect": "Pobieranie danych",
-    "windowsOnly": "Automat działa na razie tylko na Windows. Tutaj klikaj „Odśwież dane” u góry strony. Pobiera to wszystko, także kupony ze Strefy.",
-    "missing": "Na tym komputerze nie ma automatu. Po założeniu Windows sam codziennie pobierze kursy, wyniki, prognozy i kupony ze Strefy, nawet gdy ten program jest zamknięty. Godziny ustawisz zaraz potem.",
+    "windowsOnly": "Automat działa na razie tylko na Windows. Tutaj klikaj „Odśwież dane” u góry strony. Pobiera to wszystko, także kupony z Inspiracji.",
+    "missing": "Na tym komputerze nie ma automatu. Po założeniu Windows sam codziennie pobierze kursy, wyniki, prognozy i kupony z Inspiracji, nawet gdy ten program jest zamknięty. Godziny ustawisz zaraz potem.",
     "creating": "Zakładam…",
     "create": "Załóż automat",
-    "collectInfo": "Ten automat ściąga kursy, wyniki, prognozy i kupony ze Strefy. Uruchamia go Harmonogram zadań Windows (zadanie „akubetlab”), więc działa także wtedy, gdy ten program jest zamknięty.",
+    "collectInfo": "Ten automat ściąga kursy, wyniki, prognozy i kupony z Inspiracji. Uruchamia go Harmonogram zadań Windows (zadanie „akubetlab”), więc działa także wtedy, gdy ten program jest zamknięty.",
     "daily": "Codziennie o godzinie",
     "hour": "Godzina {{n}}",
     "removeHour": "Usuń godzinę {{time}}",
     "addHour": "Dodaj godzinę",
     "hoursInfo": "Najwyżej 6 razy dziennie. Musisz być zalogowany w Windows. Gdy komputer jest wtedy wyłączony, dane pobiorą się po włączeniu. Godziny dotyczą tylko tego komputera.",
-    "strefa": "Nowe kupony ze Strefy za każdym razem",
-    "strefaHint": "Od 0 do 100, a 0 wyłącza. Jeden kupon trwa 3 sekundy, żeby STS nas nie zablokował.",
+    "inspiracje": "Nowe kupony z Inspiracji za każdym razem",
+    "inspiracjeHint": "Od 0 do 100, a 0 wyłącza. Jeden kupon trwa 3 sekundy, żeby STS nas nie zablokował.",
     "remove": "Usuń automat z Windows",
     "removeAsk": "Usunąć automat? Zebrane dane i kupony zostaną, a automat można założyć ponownie.",
     "simInfo": "Po każdym pobraniu danych, także z przycisku „Odśwież dane”, gra na papierze i rozlicza kupony.",
@@ -297,7 +297,7 @@
     "ProSoccer": "ProSoccer",
     "Zulubet": "Zulubet",
     "Statarea": "Statarea",
-    "Strefa": "Strefa",
+    "Inspiracje": "Inspiracje",
     "cena": "cena",
     "bez poparcia": "bez poparcia",
     "ze sprzeciwem": "ze sprzeciwem",
@@ -369,13 +369,13 @@
       "prosoccer": "Prognozy ProSoccer",
       "zulubet": "Prognozy Zulubet",
       "statarea": "Prognozy Statarea",
-      "strefa": "Kupony ze Strefy",
-      "strefa_legs": "Typy z tych kuponów",
+      "inspiracje": "Kupony z Inspiracji",
+      "inspiracje_legs": "Typy z tych kuponów",
       "mb": "Rozmiar bazy w MB"
     }
   },
-  "strefa": {
-    "title": "Strefa Inspiracji",
+  "inspiracje": {
+    "title": "Inspiracje",
     "hint": "Zaznacz typy, a trafią na żółty kupon. To, co powtarza się u innych graczy, pokazuje popularność, nie skuteczność.",
     "minOdds": "Kupony z kursem od",
     "total": "w bazie: {{n}}",
@@ -388,12 +388,12 @@
     "title": "Propozycje AKO",
     "hint": "Na listę wchodzi typ z szansą od {{p}} i kursem od {{odds}}, który popierają co najmniej dwa źródła i żadne się nie sprzeciwia. Zulubet może tylko odrzucić typ, a publikuje prognozy dopiero około dnia meczu. Newsów i składów jeszcze nie sprawdzamy.",
     "loading": "Zbieram głosy źródeł…",
-    "empty": "Za mało typów ze zgodą źródeł. Brakuje pewnie kuponów graczy. Pobiera je automat (zakładka Automaty), a na Macu i Linuksie przycisk „Odśwież dane”.",
+    "empty": "Za mało typów ze zgodą źródeł, żeby złożyć kupon.",
     "fromOdds": "z kursów {{p}}",
-    "strefa": "kupony ze Strefy: {{n}}",
+    "inspiracje": "kupony z Inspiracji: {{n}}",
     "value": "STS płaci więcej niż rynek",
     "only": "{{src}} daje tylko {{p}}",
-    "strefaAgainst": "gracze ze Strefy częściej stawiają odwrotnie",
+    "inspiracjeAgainst": "gracze z Inspiracji częściej stawiają odwrotnie",
     "rejected": "Odrzucone przez sprzeciw źródła: {{n}}",
     "style": {
       "rozsadny": "Rozsądny",
@@ -409,12 +409,18 @@
     "win": "wygrana",
     "avg": "Średnio wraca {{avg}}.",
     "restore": "Przywróć usunięte ({{n}})",
-    "removeLabel": "Usuń z propozycji: {{name}}"
+    "removeLabel": "Usuń z propozycji: {{name}}",
+    "why_one": "Szansę od {{p}} i kurs od {{odds}} ma {{count}} typ.",
+    "why_few": "Szansę od {{p}} i kurs od {{odds}} mają {{count}} typy.",
+    "why_many": "Szansę od {{p}} i kurs od {{odds}} ma {{count}} typów.",
+    "why_other": "Szansę od {{p}} i kurs od {{odds}} ma {{count}} typu.",
+    "whyVotes": "Jeden głos za ma {{one}}, a wymagane {{need}} głosy bez sprzeciwu: {{ready}}.",
+    "whyProsoccer": "Prognozę ProSoccer ma {{n}} z {{of}}, bo publikuje je dopiero około dnia meczu. Najwięcej propozycji bywa przed weekendem, gdy kuponów graczy i prognoz jest najwięcej."
   },
   "ticket": {
     "title": "Twój kupon",
     "clear": "Wyczyść",
-    "empty": "Zaznacz typy w zakładce Kursy albo Strefa, żeby ułożyć własny kupon. Gotowe propozycje zagrasz prosto z zakładki AKO.",
+    "empty": "Zaznacz typy w zakładce Kursy albo Inspiracje, żeby ułożyć własny kupon. Gotowe propozycje zagrasz prosto z zakładki AKO.",
     "remove": "Usuń {{name}}",
     "checkFailed": "Nie udało się sprawdzić kursów w STS.",
     "oddsFrom": "Kursy z",
@@ -496,6 +502,7 @@
     "version": "Wersja {{v}}",
     "changesPl": "Dziennik zmian jest prowadzony po polsku.",
     "titles": {
+      "projekt": "O projekcie",
       "start": "Od czego zacząć",
       "uruchamianie": "Uruchamianie i ustawienia",
       "czat": "Czat AI",
@@ -505,12 +512,13 @@
       "typy": "Wybór typów",
       "slowa": "Co znaczą liczby",
       "pliki": "Pliki i kłopoty",
-      "zmiany": "Dziennik zmian"
+      "zmiany": "Dziennik zmian",
+      "licencja": "Licencja i autor"
     },
     "start": [
       "Sprawdź na górze wiek kursów. Po 12 godzinach są za stare i wtedy kliknij „Odśwież dane”. Wiek pojedynczego kursu zobaczysz, gdy zatrzymasz na nim myszkę.",
       "Kursy na żółtym kuponie program sprawdza w STS sam co 30 sekund i jeszcze raz po kliknięciu „Zagraj”. Gdy któryś się zmieni, najpierw Ci to pokaże.",
-      "Weź propozycję z zakładki AKO albo zaznacz własne typy w Kursach lub Strefie.",
+      "Weź propozycję z zakładki AKO albo zaznacz własne typy w Kursach lub Inspiracjach.",
       "Ustaw stawkę i wybierz „Zagraj offline”, jeśli chcesz tylko sprawdzić pomysł.",
       "„Zagraj online” zapisuje kupon i pokazuje linki do meczów. Zakład w STS stawiasz sam.",
       "Wyniki wpadają przy kolejnym pobraniu danych, a kupony rozliczają się same."
@@ -543,7 +551,7 @@
         "Gotowe propozycje: rozsądny (do 8 typów), odważny (do 12) i tasiemiec (do 30). Możesz usunąć typ i zmienić stawkę."
       ],
       [
-        "Strefa",
+        "Inspiracje",
         "Typy, które powtarzają się w kuponach innych graczy STS."
       ],
       [
@@ -566,7 +574,7 @@
     "flow": [
       [
         "Start",
-        "Harmonogram zadań Windows uruchamia pobieranie o godzinach z zakładki Automaty. To samo, ale bez nowych kuponów ze Strefy, robi „Odśwież dane”."
+        "Harmonogram zadań Windows uruchamia pobieranie o godzinach z zakładki Automaty. To samo, ale bez nowych kuponów z Inspiracji, robi „Odśwież dane”."
       ],
       [
         "Pobieranie",
@@ -602,7 +610,7 @@
           "Kurs na kuponie. Gdy nie ma kursów rynkowych, także szansa."
         ],
         [
-          "Strefa Inspiracji STS",
+          "Inspiracje STS",
           "kupony graczy, bez danych osób",
           "Głos za, gdy typ jest na co najmniej 2 kuponach. Głos przeciw, gdy częściej grany jest typ przeciwny."
         ],
@@ -633,7 +641,7 @@
       "intro": "Typ trafia do propozycji AKO, gdy spełnia wszystkie warunki:",
       "rules": [
         "szansa co najmniej 60% i kurs co najmniej 1,30,",
-        "co najmniej 2 głosy za spośród: ProSoccer, Strefa, cena,",
+        "co najmniej 2 głosy za spośród: ProSoccer, Inspiracje, cena,",
         "żadnego głosu przeciw,",
         "tylko jeden typ z meczu i nigdy „12”, czyli „nie będzie remisu”."
       ],
@@ -690,11 +698,36 @@
         "Przycisk „Odśwież dane” nie działa",
         "Komunikat „Program nie odpowiada” mimo działającego programu zwykle oznacza bloker reklam w przeglądarce. Wyłącz go dla adresu 127.0.0.1."
       ]
-    ]
+    ],
+    "about": {
+      "intro": "AkuBetLab to prywatny projekt hobbystyczny, a nie usługa ani porada. Pomaga dla zabawy typować kupony AKO w STS (na razie tylko tam): zbiera kursy, porównuje je z innymi źródłami i pokazuje, jak wyszłyby różne sposoby gry.",
+      "does": [
+        "liczy szansę każdego typu z kursów bez marży bukmachera,",
+        "sprawdza, czy inne źródła (ProSoccer, kupony graczy z Inspiracji, średnie kursy rynku, Zulubet) się zgadzają albo sprzeciwiają,",
+        "składa propozycje AKO i pokazuje ich szansę oraz średni zwrot po podatku,",
+        "pamięta Twoje kupony i sam je rozlicza, z osobnym bilansem online i offline,",
+        "pozwala grać „na sucho” (offline), bez wydawania pieniędzy,",
+        "porównuje strategie w symulatorze i pokazuje trafność źródeł w Statystykach,",
+        "odpowiada na pytania w czacie AI, jeśli dodasz własny klucz."
+      ],
+      "limits": "Program nigdy sam nie stawia zakładów i nie obiecuje wygranej. Bukmacher wlicza marżę, a od wygranej jest podatek, więc na dłuższą metę przeciętny gracz traci. Wyniki z przeszłości nie przewidują przyszłości.",
+      "warn_title": "Graj odpowiedzialnie",
+      "warn": [
+        "Nie używaj programu do zarabiania na hazardzie ani do odrabiania strat. To narzędzie do zabawy i nauki.",
+        "Hazard jest tylko dla osób pełnoletnich (18+) i uzależnia.",
+        "Stawiaj tylko kwoty, których utrata nie zaszkodzi Tobie ani bliskim. Ustal limit z góry i go trzymaj.",
+        "Jeśli gra przestaje być zabawą, przerwij ją i poproś o pomoc: lekarza, poradnię leczenia uzależnień albo grupę wsparcia. STS pozwala też ustawić limity i samowykluczenie na koncie.",
+        "Telefon zaufania dla osób uzależnionych behawioralnie (także od hazardu) i ich bliskich: 801 889 880, codziennie 17:00–22:00."
+      ],
+      "license": "Program jest udostępniony na licencji MIT: możesz go używać, kopiować i zmieniać, także w innych projektach, pod warunkiem zachowania informacji o autorze i licencji. Jest dostarczany „tak jak jest”, bez żadnej gwarancji, a autor nie odpowiada za decyzje i straty związane z jego użyciem.",
+      "author": "Autor",
+      "contact": "Kontakt",
+      "coffeeText": "Program jest darmowy. Jeśli Ci się przydaje, możesz postawić mi kawę:"
+    }
   },
   "step": {
     "mecze STS": "mecze STS",
-    "Strefa Inspiracji": "Strefa Inspiracji",
+    "Inspiracje": "Inspiracje",
     "rynek": "rynek",
     "ProSoccer": "ProSoccer",
     "Zulubet": "Zulubet",
@@ -704,7 +737,18 @@
     "kupony": "kupony",
     "symulator": "symulator",
     "STS": "STS",
-    "kupony ze Strefy": "kupony ze Strefy",
+    "kupony z Inspiracji": "kupony z Inspiracji",
     "zbieranie": "zbieranie"
-  }
+  },
+  "sources": {
+    "label": "Źródła danych",
+    "sts": "mecze i kursy na kupon",
+    "inspiracje": "kupony innych graczy: głos za albo przeciw",
+    "rynek": "średnie kursy wielu bukmacherów: szansa i głos „cena”",
+    "prosoccer": "prognozy w procentach: głos za albo przeciw",
+    "zulubet": "prognozy wyniku: tylko głos przeciw"
+  },
+  "skip": "Przejdź do treści",
+  "tabsLeft": "Poprzednie zakładki",
+  "tabsRight": "Następne zakładki"
 }

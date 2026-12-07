@@ -72,10 +72,10 @@ CREATE TABLE IF NOT EXISTS forecasts(
   over15 REAL, over25 REAL, over35 REAL, btts REAL, PRIMARY KEY(source, match_id));
 CREATE TABLE IF NOT EXISTS settings(name TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS results(match_id TEXT PRIMARY KEY, score TEXT);
-CREATE TABLE IF NOT EXISTS strefa_coupons(
+CREATE TABLE IF NOT EXISTS inspiracje_coupons(
   number TEXT PRIMARY KEY, ts TEXT, placed TEXT, odds REAL, stake REAL, win REAL, position INTEGER);
-CREATE TABLE IF NOT EXISTS strefa_legs(
-  number TEXT REFERENCES strefa_coupons(number), n INTEGER, match_id TEXT, kickoff TEXT, sport TEXT, league TEXT,
+CREATE TABLE IF NOT EXISTS inspiracje_legs(
+  number TEXT REFERENCES inspiracje_coupons(number), n INTEGER, match_id TEXT, kickoff TEXT, sport TEXT, league TEXT,
   name TEXT, market TEXT, pick TEXT, odds REAL, PRIMARY KEY(number, n));
 CREATE TABLE IF NOT EXISTS sts_tipsters(
   ts TEXT, player_id TEXT, name TEXT, accuracy INTEGER, followers INTEGER, copied INTEGER,
@@ -330,12 +330,33 @@ def parse_market(page):
 def connect():
     DATA.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DATA / "akubetlab.db", check_same_thread=False)  # FastAPI zmienia watek w trakcie zapytania
+    rename_strefa(db)
     db.executescript(SCHEMA)
     return db
 
 
+def rename_strefa(db):
+    """Wczesniej Inspiracje nazywaly sie Strefa: tabele, glos zrodla, strategia i ustawienie."""
+    db.execute("BEGIN IMMEDIATE")  # zbieranie i serwer moga otworzyc baze naraz
+    try:
+        tables = {n for n, in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        if "strefa_coupons" in tables:
+            db.execute("ALTER TABLE strefa_coupons RENAME TO inspiracje_coupons")
+            db.execute("ALTER TABLE strefa_legs RENAME TO inspiracje_legs")
+            if "coupons" in tables:
+                db.execute("""UPDATE coupons SET style = replace(style, 'popularne w strefie', 'popularne w inspiracjach'),
+                    legs = replace(replace(legs, '"strefa":', '"inspiracje":'), '"Strefa"', '"Inspiracje"')""")
+        if "settings" in tables:
+            db.execute("UPDATE OR REPLACE settings SET name = 'inspiracje' WHERE name = 'strefa'")
+            db.execute("UPDATE settings SET value = replace(value, 'popularne w strefie', 'popularne w inspiracjach') WHERE name = 'off'")
+        db.commit()
+    except BaseException:
+        db.rollback()
+        raise
+
+
 # ustawienia automatow z frontu; godziny zna tylko Harmonogram zadan Windows, bo kazdy komputer ma wlasny
-SETTINGS = dict(strefa=60, simulator=True, coupons=1, stake=2, off=[])
+SETTINGS = dict(inspiracje=60, simulator=True, coupons=1, stake=2, off=[])
 
 
 def load_settings(db):
@@ -357,7 +378,7 @@ def collect_fixtures(db, ts, page):
     db.executemany("INSERT INTO matches VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET kickoff=excluded.kickoff",
                    [(m["id"], m["league"], iso(m["kickoff"]), m["home"], m["away"]) for m in fixtures])
     # mecze pilkarskie z kuponow graczy, takze spoza naszych lig (puchary, Liga Mistrzow)
-    extra = db.execute("""SELECT match_id, MAX(league), MAX(kickoff), MAX(name) FROM strefa_legs
+    extra = db.execute("""SELECT match_id, MAX(league), MAX(kickoff), MAX(name) FROM inspiracje_legs
         WHERE sport = 'Piłka Nożna' AND kickoff > ? AND match_id GLOB 'f[0-9]*' GROUP BY match_id""", (ts,)).fetchall()
     extra = [(i, lg, k, *name.split(" - ", 1)) for i, lg, k, name in extra
              if re.fullmatch(r"f\d+", i) and all(x.strip() for x in name.partition(" - "))]  # puste nazwy maja zaklady na mistrza
@@ -472,7 +493,7 @@ def read_feed(ws, fid):
 
 def collect_sts_odds(db, ts):
     now = datetime.now(UTC)
-    wanted = {x for x, in db.execute("SELECT DISTINCT match_id FROM strefa_legs")}  # te bierzemy niezaleznie od terminu
+    wanted = {x for x, in db.execute("SELECT DISTINCT match_id FROM inspiracje_legs")}  # te bierzemy niezaleznie od terminu
     todo = [m for m in load_matches(db) if now < m["kickoff"] and (m["kickoff"] < now + HORIZON or m["id"] in wanted)]
     saved, failed, ws, opened = [], [], None, contextlib.ExitStack()
     try:
@@ -607,7 +628,7 @@ def collect():
         print(f"[BLAD] STS: {e}")
     if lobby:
         step("mecze STS", collect_fixtures, lobby)
-        step("Strefa Inspiracji", collect_inspirations, lobby)
+        step("Inspiracje", collect_inspirations, lobby)
     step("rynek", collect_market)
     step("ProSoccer", collect_prosoccer)
     step("Zulubet", collect_forecasts, "zulubet", ZULU, parse_zulubet, 2)  # dalszych dni nie publikuje
@@ -621,16 +642,16 @@ def collect():
 
 
 def daily():
-    """Harmonogram: najpierw kupony ze Strefy, zeby ich mecze i typy weszly do tej samej zbiorki i symulatora."""
-    import strefa  # strefa importuje ten modul
+    """Harmonogram: najpierw kupony z Inspiracji, zeby ich mecze i typy weszly do tej samej zbiorki i symulatora."""
+    import inspiracje  # inspiracje importuje ten modul
     bad = 0
     try:
         db = connect()
-        if limit := load_settings(db)["strefa"]:
-            bad = strefa.download(db, limit)
-    except Exception as e:  # awaria Strefy nie moze zatrzymac zbierania
+        if limit := load_settings(db)["inspiracje"]:
+            bad = inspiracje.download(db, limit)
+    except Exception as e:  # awaria Inspiracji nie moze zatrzymac zbierania
         bad = 1
-        print(f"[BLAD] kupony ze Strefy: {type(e).__name__}: {e}", flush=True)
+        print(f"[BLAD] kupony z Inspiracji: {type(e).__name__}: {e}", flush=True)
     return collect() or bad
 
 

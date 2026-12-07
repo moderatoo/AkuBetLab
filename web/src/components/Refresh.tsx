@@ -45,9 +45,9 @@ export function Refresh() {
   }, [running])
   return (
     <button disabled={running} onClick={() => start(setJob)}
-      className="flex items-center gap-2 rounded-md bg-black/25 px-3 py-1.5 font-medium hover:bg-black/40 disabled:hover:bg-black/25">
+      className="flex min-h-11 items-center gap-2 rounded-md bg-black/25 px-3 py-1.5 sm:min-h-0 font-medium hover:bg-black/40 disabled:hover:bg-black/25">
       <RefreshCw className={`size-4 ${running ? "motion-safe:animate-spin" : ""}`} />
-      {running ? t("refresh.running", { n: Math.min(job!.done + 1, job!.steps), of: job!.steps }) : t("refresh.button")}
+      {running ? t("refresh.running", { n: Math.min(job!.done + 1, job!.steps), of: job!.steps }) : <span className="max-sm:sr-only">{t("refresh.button")}</span>}
     </button>
   )
 }

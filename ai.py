@@ -46,7 +46,7 @@ Odpowiadaj w języku podanym na początku wiadomości (domyślnie po polsku), kr
 gdy czegoś nie ma w danych, powiedz to. Nie masz dostępu do internetu, więc nie znasz kontuzji, składów ani świeżych wiadomości.
 
 Jak program liczy:
-- Szansa (p) pochodzi z kursów po odjęciu marży. Głosy źródeł (ProSoccer, Strefa, cena) pomagają wybierać typy, ale szansy nie podnoszą.
+- Szansa (p) pochodzi z kursów po odjęciu marży. Głosy źródeł (ProSoccer, Inspiracje, cena) pomagają wybierać typy, ale szansy nie podnoszą.
 - value to szansa razy kurs: poniżej 1 oznacza średnią stratę. Od stawki odchodzi jeszcze 12% podatku.
 - pierwszy_kurs to pierwszy kurs STS, który program zapisał. Spadek znaczy, że bukmacher uważa typ za bardziej prawdopodobny niż wtedy; szansa p już to uwzględnia.
 - Dobry typ do AKO: szansa od 60%, kurs od 1,30, co najmniej 2 głosy za i żadnego przeciw, jeden typ z meczu.
@@ -389,7 +389,7 @@ def local(ts):
 
 def short(x):
     return dict(match=x.match, mecz=x.name, liga=x.league, start=local(x.kickoff), market=x.market, pick=x.pick, kurs=x.odds, pierwszy_kurs=x.first, kurs_z=x.ts and local(x.ts), szansa=round(x.p, 3),
-                value=round(x.value, 3), za=x.za, przeciw=x.przeciw, kuponow_w_strefie=x.strefa)
+                value=round(x.value, 3), za=x.za, przeciw=x.przeciw, kuponow_w_inspiracjach=x.inspiracje)
 
 
 def tool_odds(ctx, szukaj="", market=None, min_szansa=0, min_kurs=1, max_kurs=1000, godzin=None, min_glosow=0, sortuj="szansa", ile=30):
@@ -397,7 +397,7 @@ def tool_odds(ctx, szukaj="", market=None, min_szansa=0, min_kurs=1, max_kurs=10
     q = szukaj.lower()
     rows = [x for x in ctx["legs"] if q in f"{x.name} {x.league}".lower() and (not market or x.market == market) and x.p >= min_szansa
             and min_kurs <= x.odds <= max_kurs and x.kickoff <= until and len(x.za) >= min_glosow]
-    order = {"szansa": lambda x: -x.p, "value": lambda x: -x.value, "start": lambda x: x.kickoff, "strefa": lambda x: -x.strefa}[sortuj]
+    order = {"szansa": lambda x: -x.p, "value": lambda x: -x.value, "start": lambda x: x.kickoff, "inspiracje": lambda x: -x.inspiracje}[sortuj]
     return dict(znaleziono=len(rows), typy=[short(x) for x in sorted(rows, key=order)[:max(1, min(int(ile), 60))]])
 
 
@@ -425,7 +425,7 @@ def tool_coupons(ctx, rodzaj="moje", ile=10):
 
 VIEWS = {  # pola filtrow zakladek, te same co w web/src/lib/view.ts
     "kursy": ("text league market p ps value lo hi sort desc", "kickoff p ps value change odds"),
-    "strefa": ("text market count value lo hi min all sort desc", "count kickoff value odds"),
+    "inspiracje": ("text market count value lo hi min all sort desc", "count kickoff value odds"),
     "kupony": ("text state mode style sort desc", "ts end stake win odds p picks"),
     "symulator": ("text state style sort desc", "ts end stake win odds p picks"),
     "ako": ("", ""), "statystyki": ("", ""), "automaty": ("", ""), "pomoc": ("", ""),
@@ -514,7 +514,7 @@ TOOLS = {
         "Aktualne typy z nadchodzących meczów z kursem STS, szansą i głosami źródeł. Filtry są opcjonalne. szukaj: fragment nazwy drużyny albo ligi.",
         schema(szukaj=TXT, market=dict(type="string", enum=MARKETS), min_szansa=dict(type="number", description="od 0 do 1, np. 0.6"),
                min_kurs=NUM, max_kurs=NUM, godzin=dict(type="number", description="tylko mecze, które zaczną się w ciągu tylu godzin"),
-               min_glosow=INT, sortuj=dict(type="string", enum=["szansa", "value", "start", "strefa"]),
+               min_glosow=INT, sortuj=dict(type="string", enum=["szansa", "value", "start", "inspiracje"]),
                ile=dict(type="integer", description="najwyżej 60")), tool_odds),
     "propozycje": ("Kupony AKO, które program sam dziś proponuje: rozsądny, odważny i tasiemiec.", schema(), tool_proposals),
     "kupony": ("Ostatnie kupony z wynikami meczów: moje (online i offline) albo z symulatora.",
@@ -532,7 +532,7 @@ TOOLS = {
         "Pola według zakładek: " + "; ".join(f"{k}: {n}, sort to {s}" for k, (n, s) in VIEWS.items() if n) + ". "
         "text: fragment nazwy drużyny albo ligi (w kuponach drużyny lub numer). league: kod ligi z narzędzia kursy. p, ps (ProSoccer) i value: "
         "najmniej procent, np. p 65; value to przewaga ceny, np. -3. lo i hi: kurs od i do (w kursach domyślnie 1.3 do 4, więc zmień je, gdy trzeba). "
-        "count: najmniej kuponów. min: kupony Strefy z kursem od 2, 100 albo 1000. all: także typy, których nie da się dodać. "
+        "count: najmniej kuponów. min: kupony Inspiracji z kursem od 2, 100 albo 1000. all: także typy, których nie da się dodać. "
         "state: open, won, lost. style: rodzaj kuponu dokładnie jak w bazie. desc: malejąco.",
         schema(("zakladka",), zakladka=dict(type="string", enum=list(VIEWS)), filtry=schema(
             text=TXT, league=TXT, market=dict(type="string", enum=["all", *MARKETS]), p=NUM, ps=NUM, value=NUM, lo=NUM, hi=NUM, count=INT, min=INT,

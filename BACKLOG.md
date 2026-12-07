@@ -3,32 +3,33 @@
 Kolejność = priorytet. Ukończone rzeczy przenosimy do „Zrobione” z datą.
 „Zrobione” to także dziennik zmian w zakładce Pomoc: jedna linia na zmianę, zrozumiała dla użytkownika.
 
-## Teraz: domknięcie pierwszego etapu
+## Teraz: wersja 1.0
+
+- [ ] Test prawdziwego kuponu online w STS (użytkownik): „Zagraj online”, postawienie w STS, rozliczenie.
+- [ ] Test paczek z wydania (Windows; Mac i Linux, jeśli będzie na czym), potem repo publiczne i wydanie 1.0.0.
+
+## Po 1.0
 
 - [ ] Sprawdzić na piątkowych kursach rynkowych, ile typów STS ma cenę powyżej uczciwej.
-- [ ] **Filtr Claude:** newsy o meczach z listy (kontuzje, rotacja, motywacja), odrzucenie typu tylko z powodem i źródłem.
 - [ ] Po kilku tygodniach (ok. 300 meczów z wynikiem) ocenić Statareę względem kursów i sprzeciwy Zulubet w naszych ligach.
+- [ ] **Filtr Claude:** newsy o meczach z listy (kontuzje, rotacja, motywacja), odrzucenie typu tylko z powodem i źródłem.
 - [ ] API-Football jako trzecie źródło prognoz (użytkownik zakłada darmowe konto, klucz w zmiennej środowiskowej).
-
-## Następne
-
-- [ ] **Historia:** kupony na papierze i prawdziwe, bilans.
-- [ ] **Front, dalej:** pobieranie kuponów Strefy z przycisku.
 - [ ] **Koszyk STS:** „Zagraj online” wypełnia kupon przez Playwright, zakład klika użytkownik (dziś: linki do meczów).
-
-## Później
-
-- [ ] Ranking graczy ze Strefy według zysku, nie skuteczności (wymaga zapisywania, kto postawił; teraz tego nie robimy).
+- [ ] Ranking graczy z Inspiracji według zysku, nie skuteczności (wymaga zapisywania, kto postawił; teraz tego nie robimy).
 - [ ] Więcej lig i rynków (handicap, połowy; połowy wymagają wyników do przerwy).
 
 ## Pomysły użytkownika
 
-Do uzupełnienia po pierwszym etapie.
+- Tabele Kursy i Statystyki jako karty na telefonie. Ma sens dopiero, gdy program da się otworzyć z telefonu (dziś serwer słucha tylko na tym komputerze).
 
 ## Zrobione
 
 ### 0.2.0
 
+- 2026-12-07: Pomoc: dział „O projekcie” z ostrzeżeniem przed hazardem i telefonem zaufania, link do postawienia kawy i dział „Licencja i autor”.
+- 2026-12-07: wygodniej na telefonie (zwarty nagłówek, zakładki w jednym przewijanym rzędzie, czat jako kółko, sama ikona języka, sam wiek kursów, strzałki przy zakładkach) i z klawiatury (link „Przejdź do treści”, większe pola wyboru).
+- 2026-12-07: zakładka Strefa nazywa się teraz Inspiracje (stare dane przechodzą same); opisy zakładek szersze; AKO i Inspiracje pokazują źródła danych z linkami.
+- 2026-12-07: pusta zakładka AKO mówi, ilu typom brakuje głosów źródeł i ile ma prognozę ProSoccer.
 - 2026-12-07: wersje językowe: polski, angielski i ukraiński z przełącznikiem w nagłówku; liczby, kwoty i daty w formacie wybranego języka; czat AI odpowiada w tym języku; nowy font Fira Sans.
 - 2026-12-07: wykres bilansu Twoich kuponów w Statystykach (razem, online, offline); przycisk „Odśwież dane” działa też z blokerem reklam.
 - 2026-12-04: historia kursów: kolumna „Zmiana” w zakładce Kursy i kolejne kursy po najechaniu myszką.

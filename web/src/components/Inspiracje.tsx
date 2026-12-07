@@ -6,28 +6,28 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { edge, key, leagueName, marketName, odds, useApi, when, type StrefaRow } from "@/lib/api"
+import { edge, key, leagueName, marketName, odds, useApi, when, type InspiracjeRow } from "@/lib/api"
 
 import { clearFilters, isFiltered, setView, useView } from "@/lib/view"
 
 type Sort = "count" | "kickoff" | "value" | "odds"
 
-const price = (x: StrefaRow) => x.ours?.odds ?? x.odds
-const league = (x: StrefaRow) => (x.ours ? leagueName(x.ours.league) : x.league)
-const COMPARE: Record<Sort, (a: StrefaRow, b: StrefaRow) => number> = {
+const price = (x: InspiracjeRow) => x.ours?.odds ?? x.odds
+const league = (x: InspiracjeRow) => (x.ours ? leagueName(x.ours.league) : x.league)
+const COMPARE: Record<Sort, (a: InspiracjeRow, b: InspiracjeRow) => number> = {
   count: (a, b) => a.count - b.count,
   kickoff: (a, b) => a.kickoff.localeCompare(b.kickoff),
   value: (a, b) => (a.ours?.value ?? 0) - (b.ours?.value ?? 0),
   odds: (a, b) => price(a) - price(b),
 }
 
-export function Strefa({ slip }: { slip: Slip }) {
+export function Inspiracje({ slip }: { slip: Slip }) {
   const { t } = useTranslation()
-  const f = useView("strefa")
+  const f = useView("inspiracje")
   const { desc, min, all } = f, sort = f.sort as Sort
-  const { data, error } = useApi<{ total: number; rows: StrefaRow[] }>(`strefa?min_odds=${min}`)
+  const { data, error } = useApi<{ total: number; rows: InspiracjeRow[] }>(`inspiracje?min_odds=${min}`)
   const [shown, setShown] = useState(50)
-  const set = (k: keyof typeof f) => (v: string) => setView("strefa", { [k]: v })
+  const set = (k: keyof typeof f) => (v: string) => setView("inspiracje", { [k]: v })
 
   const markets = useMemo(() => [...new Set(data?.rows.filter((x) => all || x.ours).map((x) => x.market).concat(f.market === "all" ? [] : f.market))].sort(), [data, all, f.market])
   const rows = useMemo(() => {
@@ -43,41 +43,41 @@ export function Strefa({ slip }: { slip: Slip }) {
   }, [data, f, all, sort, desc])
 
   function click(s: Sort) {
-    setView("strefa", { sort: s, desc: s === sort ? !desc : s !== "kickoff" }) // najblizsze mecze, ale najwieksze liczby
+    setView("inspiracje", { sort: s, desc: s === sort ? !desc : s !== "kickoff" }) // najblizsze mecze, ale najwieksze liczby
   }
   const top = Math.max(1, ...(data?.rows.map((x) => x.count) ?? []))
   const head = { sort, desc, click }
   return (
     <section>
-      <Title hint={t("strefa.hint")}>{t("strefa.title")}</Title>
+      <Title hint={t("inspiracje.hint")} sources={["inspiracje", "sts", "rynek"]}>{t("inspiracje.title")}</Title>
       <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          {t("strefa.minOdds")}
+          {t("inspiracje.minOdds")}
           {[2, 100, 1000].map((m) => (
-            <Button key={m} variant={m === min ? "default" : "secondary"} aria-pressed={m === min} onClick={() => setView("strefa", { min: m })}>{m}</Button>
+            <Button key={m} variant={m === min ? "default" : "secondary"} aria-pressed={m === min} onClick={() => setView("inspiracje", { min: m })}>{m}</Button>
           ))}
-          {data && <span className="text-muted-foreground">{t("strefa.total", { n: data.total })}</span>}
+          {data && <span className="text-muted-foreground">{t("inspiracje.total", { n: data.total })}</span>}
         </div>
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={all} onChange={(e) => setView("strefa", { all: e.target.checked })} className="size-4 accent-primary" />
-          {t("strefa.showAll")}
+          <input type="checkbox" checked={all} onChange={(e) => setView("inspiracje", { all: e.target.checked })} className="size-6 accent-primary" />
+          {t("inspiracje.showAll")}
         </label>
       </div>
       {error ? <Note error>{error}</Note> : !data ? <Note>{t("coupons.loading")}</Note> : !data.rows.length ? (
-        <Note>{t("strefa.empty")}</Note>
+        <Note>{t("inspiracje.empty")}</Note>
       ) : (
         <>
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <AddTop legs={rows.flatMap((x) => x.ours ?? [])} slip={slip} />
             <span className="text-muted-foreground">{t("list.shown", { n: Math.min(shown, rows.length), of: rows.length })}</span>
-            {isFiltered("strefa") && <Button variant="outline" onClick={() => clearFilters("strefa")}>{t("list.reset")}</Button>}
+            {isFiltered("inspiracje") && <Button variant="outline" onClick={() => clearFilters("inspiracje")}>{t("list.reset")}</Button>}
           </div>
           <div className="overflow-x-auto rounded-lg border bg-card">
             <Table className="text-base">
               <TableHeader>
                 <TableRow className="border-b-0! hover:bg-transparent">
                   <TableHead className="w-8"><span className="sr-only">{t("col.pick")}</span></TableHead>
-                  <SortHead id="count" {...head}>{t("strefa.count")}</SortHead>
+                  <SortHead id="count" {...head}>{t("inspiracje.count")}</SortHead>
                   <SortHead id="kickoff" {...head}>{t("col.match")}</SortHead>
                   <TableHead>{t("col.bet")}</TableHead>
                   <SortHead id="value" right {...head}>{t("col.value")}</SortHead>
@@ -86,7 +86,7 @@ export function Strefa({ slip }: { slip: Slip }) {
                 <TableRow className="hover:bg-transparent">
                   <TableHead />
                   <FilterCell>
-                    <Input aria-label={t("strefa.minCount")} placeholder={t("filter.from")} inputMode="numeric" value={f.count} onChange={(e) => set("count")(e.target.value)} className={`${FILTER} w-20`} />
+                    <Input aria-label={t("inspiracje.minCount")} placeholder={t("filter.from")} inputMode="numeric" value={f.count} onChange={(e) => set("count")(e.target.value)} className={`${FILTER} w-20`} />
                   </FilterCell>
                   <FilterCell>
                     <Input aria-label={t("filter.text")} placeholder={t("filter.text")} value={f.text} onChange={(e) => set("text")(e.target.value)} className={`${FILTER} w-48`} />

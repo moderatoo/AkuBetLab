@@ -1,4 +1,4 @@
-# Zadanie "akubetlab" w Harmonogramie zadan Windows (biezacy uzytkownik, bez hasla i bez okna): kupony ze Strefy i zbieranie danych.
+# Zadanie "akubetlab" w Harmonogramie zadan Windows (biezacy uzytkownik, bez hasla i bez okna): kupony z Inspiracji i zbieranie danych.
 #   harmonogram.ps1                        codziennie o 10:00
 #   harmonogram.ps1 -Times "10:00,17:30"   kilka razy dziennie
 #   harmonogram.ps1 -Off                   zapisuje godziny, ale wylacza zadanie
@@ -29,7 +29,7 @@ if ($Remove) {
         -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
     $settings.Enabled = -not $Off
     Register-ScheduledTask -TaskName "akubetlab" -Action $action -Trigger $triggers -Settings $settings -Force `
-        -Description "AkuBetLab: kupony ze Strefy, kursy i wyniki, rozliczenie kuponow, symulator" | Out-Null
+        -Description "AkuBetLab: kupony z Inspiracji, kursy i wyniki, rozliczenie kuponow, symulator" | Out-Null
 }
 $task = Get-ScheduledTask | Where-Object { $_.TaskName -eq "akubetlab" }
 if (-not $task) { '{"exists":false,"enabled":false,"running":false,"times":[],"next":null}'; exit 0 }

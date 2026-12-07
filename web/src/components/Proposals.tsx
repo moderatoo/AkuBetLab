@@ -14,7 +14,7 @@ const reason = (x: Leg) =>
   [
     i18n.t("ako.fromOdds", { p: pct(x.p) }),
     x.za.includes("ProSoccer") && x.ps !== null && `ProSoccer ${pct(x.ps)}`,
-    x.za.includes("Strefa") && i18n.t("ako.strefa", { n: x.strefa }),
+    x.za.includes("Inspiracje") && i18n.t("ako.inspiracje", { n: x.inspiracje }),
     x.za.includes("cena") && i18n.t("ako.value"),
   ]
     .filter(Boolean)
@@ -25,7 +25,7 @@ const against = (x: Leg) =>
     .map((s) =>
       s === "Zulubet" && x.zulu !== null ? i18n.t("ako.only", { src: s, p: pct(x.zulu) })
       : s === "ProSoccer" && x.ps !== null ? i18n.t("ako.only", { src: s, p: pct(x.ps) })
-      : s === "Strefa" ? i18n.t("ako.strefaAgainst") : s)
+      : s === "Inspiracje" ? i18n.t("ako.inspiracjeAgainst") : s)
     .join(", ")
 
 function Rejected() {
@@ -102,15 +102,28 @@ function Card({ proposal, stake, played }: { proposal: Proposal; stake: string; 
   )
 }
 
+/** Pusta lista: pokazuje, czego brakuje, zamiast zgadywac. */
+function Why() {
+  const { t } = useTranslation()
+  const { data } = useApi<{ candidates: number; one: number; ready: number; prosoccer: number; need: number }>("proposals/why")
+  return (
+    <Note>
+      {t("ako.empty")}
+      {data && <> {t("ako.why", { count: data.candidates, p: pct(0.6), odds: odds(1.3) })} {t("ako.whyVotes", { one: data.one, ready: data.ready, need: data.need })}{" "}
+        {t("ako.whyProsoccer", { n: data.prosoccer, of: data.candidates })}</>}
+    </Note>
+  )
+}
+
 export function Proposals({ stake, setStake, played }: Props) {
   const { t } = useTranslation()
   const { data, error } = useApi<Proposal[]>("proposals")
   return (
     <section>
-      <Title hint={t("ako.hint", { p: pct(0.6), odds: odds(1.3) })}>{t("ako.title")}</Title>
+      <Title hint={t("ako.hint", { p: pct(0.6), odds: odds(1.3) })} sources={["sts", "rynek", "prosoccer", "inspiracje", "zulubet"]}>{t("ako.title")}</Title>
       <div className="mb-4 w-fit"><StakeInput id="stawka-ako" stake={stake} setStake={setStake} className="bg-card" /></div>
       {error ? <Note error>{error}</Note> : !data ? <Note>{t("ako.loading")}</Note> : !data.length ? (
-        <Note>{t("ako.empty")}</Note>
+        <Why />
       ) : (
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
           {data.map((c) => <Card key={c.style} proposal={c} stake={stake} played={played} />)}

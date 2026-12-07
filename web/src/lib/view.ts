@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react"
 /** Filtry i sortowanie zakladek w jednym miejscu: widzi je i zmienia takze czat AI. Nazwy pol zna tez `VIEWS` w ai.py. */
 export const VIEWS = {
   kursy: { text: "", league: "all", market: "all", p: "", ps: "", value: "", lo: "1,3", hi: "4", sort: "value", desc: true },
-  strefa: { count: "", text: "", market: "all", value: "", lo: "", hi: "", min: 100, all: false, sort: "count", desc: true },
+  inspiracje: { count: "", text: "", market: "all", value: "", lo: "", hi: "", min: 100, all: false, sort: "count", desc: true },
   kupony: { state: "all", mode: "all", style: "all", text: "", sort: "ts", desc: true },
   symulator: { state: "all", mode: "all", style: "all", text: "", sort: "ts", desc: true },
 }
@@ -32,7 +32,7 @@ export function replaceView(tab: ViewTab, x: Record<string, unknown>) {
   setView(tab, { ...VIEWS[tab], ...Object.fromEntries(known.map(([k, v]) => [k, typeof start[k] === "string" ? String(v).replace(/^(-?\d+)\.(\d+)$/, "$1,$2") : v])) })
 }
 
-// przycisk czyszczenia nie rusza sortowania ani wyboru kuponow Strefy
+// przycisk czyszczenia nie rusza sortowania ani wyboru kuponow Inspiracji
 const KEEP = ["sort", "desc", "min", "all"]
 const filters = (v: object) => JSON.stringify(Object.entries(v).filter(([k]) => !KEEP.includes(k)))
 export const isFiltered = (tab: ViewTab) => filters(views[tab]) !== filters(VIEWS[tab])

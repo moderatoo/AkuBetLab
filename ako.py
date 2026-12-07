@@ -20,13 +20,13 @@ MIN_ODDS, MIN_P = 1.30, 0.60   # nizszy kurs za malo wnosi w stosunku do marzy (
 PS_YES, PS_YES_DC = 0.60, 0.75 # od tylu ProSoccer popiera typ; podwojna szansa to suma dwoch wynikow, wiec wyzej
 PS_NO = 0.15                   # sprzeciwia sie, gdy daje 15 pkt mniej niz kursy
 ZULU_NO = 0.50                 # sprzeciw Zulubet: daje mniej, choc kursy daja MIN_P (PLAN.md); sprawdzone tylko na rynku Mecz
-STREFA_YES = 2                 # tyle kuponow ze Strefy to poparcie
+INSPIRACJE_YES = 2                 # tyle kuponow z Inspiracji to poparcie
 MIN_VOTES = 2                  # tyle zrodel musi byc za
 SIM_WINDOW = timedelta(hours=24)  # okno doby: inaczej kolejne dni graja te same mecze
 SIZES = {"rozsadny": 8, "odwazny": 12, "tasiemiec": 30}
-STRATEGIES = [k + suffix for k in SIZES for suffix in ("", " bez zrodel")] + ["popularne w strefie"]
+STRATEGIES = [k + suffix for k in SIZES for suffix in ("", " bez zrodel")] + ["popularne w inspiracjach"]
 
-Leg = namedtuple("Leg", "match league kickoff name market pick odds p ps value src strefa za przeciw zulu ts first", defaults=(None, None, None))  # ts: kiedy kurs pobrano z STS, first: pierwszy znany kurs
+Leg = namedtuple("Leg", "match league kickoff name market pick odds p ps value src inspiracje za przeciw zulu ts first", defaults=(None, None, None))  # ts: kiedy kurs pobrano z STS, first: pierwszy znany kurs
 
 SCHEMA = """CREATE TABLE IF NOT EXISTS coupons(
   id INTEGER PRIMARY KEY, ts TEXT, style TEXT, target REAL, stake REAL, odds REAL, p REAL,
@@ -84,16 +84,16 @@ def chances(lines, mkt):
 
 
 def opinions(p, ps, value, src, own, against, ps_yes=PS_YES, zulu=None):
-    """Glosy zrodel: (za, przeciw). `own` i `against` to liczby kuponow ze Strefy na ten typ i na przeciwny."""
+    """Glosy zrodel: (za, przeciw). `own` i `against` to liczby kuponow z Inspiracji na ten typ i na przeciwny."""
     za, przeciw = [], []
     if ps is not None and ps < p - PS_NO:
         przeciw.append("ProSoccer")
     elif ps is not None and ps >= ps_yes:
         za.append("ProSoccer")
-    if against > own and against >= STREFA_YES:
-        przeciw.append("Strefa")
-    elif own >= STREFA_YES:
-        za.append("Strefa")
+    if against > own and against >= INSPIRACJE_YES:
+        przeciw.append("Inspiracje")
+    elif own >= INSPIRACJE_YES:
+        za.append("Inspiracje")
     if zulu is not None and p >= MIN_P and zulu < ZULU_NO:  # poparcie Zulubet nic nie dawalo, wiec sie nie liczy
         przeciw.append("Zulubet")
     if src == "rynek" and value > 1:
@@ -112,8 +112,8 @@ def history(db, match, market, pick):
 
 def find_legs(db, now, only=()):
     """Wszystkie typy z ostatniej zbiorki z glosami zrodel, od najlepszej ceny. `only`: tylko te mecze."""
-    strefa = {(m, k, t): n for m, k, t, n in db.execute(
-        "SELECT match_id, market, pick, COUNT(DISTINCT number) FROM strefa_legs GROUP BY match_id, market, pick")}
+    inspiracje = {(m, k, t): n for m, k, t, n in db.execute(
+        "SELECT match_id, market, pick, COUNT(DISTINCT number) FROM inspiracje_legs GROUP BY match_id, market, pick")}
     zulu = {(m, k): p / 100 for m, *ps in db.execute("SELECT match_id, p1, px, p2 FROM forecasts WHERE source = 'zulubet'")
             for k, p in zip("1X2", ps)}
     first = {(m, k, t): odds for m, k, t, odds, _ in db.execute("""
@@ -147,7 +147,7 @@ def find_legs(db, now, only=()):
                     rivals = [("Mecz", x) for x in "1X2" if x not in pick]
                 else:
                     rivals = [(market, x) for x in picks if x != pick]
-                own, against = strefa.get((head[0], market, pick), 0), max(strefa.get((head[0], *r), 0) for r in rivals)
+                own, against = inspiracje.get((head[0], market, pick), 0), max(inspiracje.get((head[0], *r), 0) for r in rivals)
                 z = zulu.get((head[0], pick)) if market == "Mecz" else None
                 legs.append(Leg(*head, market, pick, odds, p, s, p * odds, src, own,
                                 *opinions(p, s, p * odds, src, own, against,
@@ -165,6 +165,13 @@ def ranking(legs, sources=True):
     for x in sorted(good, key=lambda x: (-len(x.za) if sources else 0, -x.p)):
         out.setdefault(x.match, x)
     return list(out.values())
+
+
+def shortage(legs):
+    """Dlaczego propozycji jest malo: ile typow przechodzi progi szansy i kursu, ile ma glosy za i ile prognoz ProSoccer."""
+    good = [x for x in legs if x.odds >= MIN_ODDS and x.p >= MIN_P and x.pick != "12"]
+    return dict(candidates=len(good), one=sum(len(x.za) == 1 and not x.przeciw for x in good), ready=len(ranking(legs)),
+                prosoccer=sum(x.ps is not None for x in good), need=MIN_VOTES)
 
 
 def rejected(legs):
@@ -203,11 +210,11 @@ def strategies(legs):
     out = propose(legs)
     out.update({f"{k} bez zrodel": v for k, v in propose(legs, sources=False).items()})
     popular = {}
-    for x in sorted(legs, key=lambda x: (-x.strefa, -x.p)):
-        if x.strefa >= STREFA_YES and x.odds >= MIN_ODDS:
+    for x in sorted(legs, key=lambda x: (-x.inspiracje, -x.p)):
+        if x.inspiracje >= INSPIRACJE_YES and x.odds >= MIN_ODDS:
             popular.setdefault(x.match, x)
     if len(popular) > 3:
-        out["popularne w strefie"] = sorted(list(popular.values())[:SIZES["rozsadny"]], key=lambda x: x.kickoff)
+        out["popularne w inspiracjach"] = sorted(list(popular.values())[:SIZES["rozsadny"]], key=lambda x: x.kickoff)
     return out
 
 
@@ -320,7 +327,7 @@ def line(x):
     when = datetime.fromisoformat(x.kickoff.replace("Z", "+00:00")).astimezone()
     ps = f"{x.ps:4.0%}" if x.ps is not None else "  - "
     return (f"  {when:%d.%m %H:%M}  {x.league:3}  {x.name:36.36}  {x.market + ': ' + x.pick:32}  {x.odds:5.2f}"
-            f"  szansa {x.p:4.0%}  ProSoccer {ps}  Strefa {x.strefa:2}  za: {', '.join(x.za) or '-'}"
+            f"  szansa {x.p:4.0%}  ProSoccer {ps}  Inspiracje {x.inspiracje:2}  za: {', '.join(x.za) or '-'}"
             + (f"  PRZECIW: {', '.join(x.przeciw)}" if x.przeciw else ""))
 
 
@@ -351,7 +358,7 @@ def main():
     print(f"Kursy sprzed {age:.1f} h, meczow {len({x.match for x in legs})}, typow z poparciem co najmniej {MIN_VOTES} zrodel: {len(ranking(legs))}")
     found = propose(legs)
     if not found:
-        print("Za malo typow z poparciem zrodel. Pobierz kupony (python strefa.py pobierz) albo poczekaj na nowe mecze.")
+        print("Za malo typow z poparciem zrodel. Pobierz kupony (python inspiracje.py pobierz) albo poczekaj na nowe mecze.")
     for name, picks in found.items():
         s = summary(picks, a.stawka)
         print(f"\n{name.upper()}: {len(picks)} zdarzen, kurs {s['odds']:.1f}, {a.stawka:.2f} zl -> {s['win']:.2f} zl"

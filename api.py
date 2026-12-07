@@ -24,7 +24,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 import ai
 import ako
 import stats
-import strefa
+import inspiracje
 from collect import CACHE, FROZEN, UTC, connect, iso, load_settings, refresh_odds, save_settings
 
 HOST, PORT = "127.0.0.1", int(os.environ.get("AKUBETLAB_PORT", 8765))
@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "web" / "dist"
 # numer wersji to pierwszy naglowek w dzienniku zmian, wiec nie da sie podbic jednego bez drugiego
 VERSION = next(iter(re.findall(r"^### (\d+\.\d+\.\d+)\b", (ROOT / "BACKLOG.md").read_text("utf-8"), re.M)), "?")
-WINDOWS = sys.platform == "win32"  # tylko tu jest automat; gdzie indziej kupony Strefy pobiera "Odswiez dane"
+WINDOWS = sys.platform == "win32"  # tylko tu jest automat; gdzie indziej kupony Inspiracji pobiera "Odswiez dane"
 COLLECT = [sys.executable, *([] if FROZEN else [str(ROOT / "collect.py")]), "zbierz" if WINDOWS else "codziennie"]
 AUTOMAT = Path(sys.executable).with_name("AkuBetLab automat.exe")  # w paczce: to samo bez okna konsoli
 STEPS = 10  # tyle linii [ok] albo [BLAD] wypisuje collect.py
@@ -105,7 +105,7 @@ def legs_checked(ts, coupons, checked):
 
 def current(db):
     now = iso(datetime.now(UTC))
-    coupons = db.execute("SELECT COUNT(*) FROM strefa_coupons").fetchone()[0]
+    coupons = db.execute("SELECT COUNT(*) FROM inspiracje_coupons").fetchone()[0]
     ts = last_ts(db)
     legs = legs_at(ts, coupons)
     # mecze sprawdzone juz po zbiorce liczymy osobno, zeby nie liczyc wszystkiego co 30 sekund
@@ -163,17 +163,22 @@ def rejected(db: DB):
     return [x._asdict() for x in ako.rejected(current(db))]
 
 
+@app.get("/api/proposals/why")
+def proposals_why(db: DB):
+    return ako.shortage(current(db))
+
+
 @app.get("/api/proposals")
 def proposals(db: DB):
     need_fresh(db)
     return [dict(style=name, picks=[x._asdict() for x in picks]) for name, picks in ako.propose(current(db)).items()]
 
 
-@app.get("/api/strefa")
+@app.get("/api/inspiracje")
 def popular(db: DB, min_odds: Annotated[float, Query(ge=1)] = 100):
     ours = {(x.match, x.market, x.pick): x._asdict() for x in current(db)}
-    rows = strefa.popular(db, datetime.now(UTC), min_odds)
-    total = db.execute("SELECT COUNT(*) FROM strefa_coupons WHERE odds >= ?", (min_odds,)).fetchone()[0]
+    rows = inspiracje.popular(db, datetime.now(UTC), min_odds)
+    total = db.execute("SELECT COUNT(*) FROM inspiracje_coupons WHERE odds >= ?", (min_odds,)).fetchone()[0]
     keys = ("count", "match", "market", "pick", "kickoff", "name", "league", "odds")
     return dict(total=total, rows=[dict(zip(keys, r), ours=ours.get((r[1], r[2], r[3]))) for r in rows])
 
@@ -311,7 +316,7 @@ class Automation(BaseModel):
     create: bool = False
     enabled: bool
     times: list[Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]] = Field(min_length=1, max_length=6)
-    strefa: int = Field(ge=0, le=100)
+    inspiracje: int = Field(ge=0, le=100)
     simulator: bool
     coupons: int = Field(ge=1, le=5)
     stake: Stake
@@ -339,7 +344,7 @@ def last_run():
     if not log.exists():
         return None
     first, _, text = log.read_text("utf-8", "replace").partition("\n")
-    failed = re.findall(r"^\[BLAD\] ([^:]+):", text, re.M) + (["kupony ze Strefy"] if "[STOP]" in text else [])
+    failed = re.findall(r"^\[BLAD\] ([^:]+):", text, re.M) + (["kupony z Inspiracji"] if "[STOP]" in text else [])
     return dict(at=first.replace(" ", "T"), finished=" symulator: " in text, failed=failed)
 
 

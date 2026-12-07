@@ -7,7 +7,7 @@ import stats
 
 def leg(match, pick="1", **kw):
     return ako.Leg(**dict(dict(match=match, league="E0", kickoff="2026-12-05T15:00:00Z", name="A - B", market="Mecz", pick=pick, odds=2.0, p=.5,
-                               ps=None, value=1, src="STS", strefa=0, za=["Strefa"], przeciw=[]), **kw))
+                               ps=None, value=1, src="STS", inspiracje=0, za=["Inspiracje"], przeciw=[]), **kw))
 
 
 def test_statistics():

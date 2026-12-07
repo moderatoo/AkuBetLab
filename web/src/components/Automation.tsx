@@ -9,13 +9,13 @@ import { Input } from "@/components/ui/input"
 import { call, stepNames, styleName, useApi, when } from "@/lib/api"
 import i18n from "@/lib/i18n"
 
-type Settings = { enabled: boolean; times: string[]; strefa: number; simulator: boolean; coupons: number; stake: number; off: string[] }
+type Settings = { enabled: boolean; times: string[]; inspiracje: number; simulator: boolean; coupons: number; stake: number; off: string[] }
 type State = Settings & { supported: boolean; exists: boolean; running: boolean; next: string | null; strategies: string[]; last: { at: string; finished: boolean; failed: string[] } | null }
-type Draft = Omit<Settings, "strefa" | "coupons" | "stake"> & { strefa: string; coupons: string; stake: string }
+type Draft = Omit<Settings, "inspiracje" | "coupons" | "stake"> & { inspiracje: string; coupons: string; stake: string }
 
-const BOX = "size-5 shrink-0 accent-primary"
+const BOX = "size-6 shrink-0 accent-primary"
 const toDraft = (s: State): Draft => ({
-  enabled: s.enabled, times: s.times.length ? s.times : ["10:00"], strefa: String(s.strefa),
+  enabled: s.enabled, times: s.times.length ? s.times : ["10:00"], inspiracje: String(s.inspiracje),
   simulator: s.simulator, coupons: String(s.coupons), stake: String(s.stake).replace(".", ","), off: s.off,
 })
 const whole = (s: string, lo: number, hi: number) => /^\d+$/.test(s.trim()) && Number(s) >= lo && Number(s) <= hi
@@ -72,7 +72,7 @@ export function Automation() {
   const [sure, setSure] = useState(false)
   const d = edited ?? (data && toDraft(data))
   const set = (x: Partial<Draft>) => d && setEdited({ ...d, ...x })
-  const okStrefa = !!d && whole(d.strefa, 0, 100), okCoupons = !!d && whole(d.coupons, 1, 5)
+  const okInspiracje = !!d && whole(d.inspiracje, 0, 100), okCoupons = !!d && whole(d.coupons, 1, 5)
   const stake = d ? num(d.stake, 0) : 0
   const okStake = stake >= 2 && stake <= 1000
   const okTimes = !!d && d.times.every(Boolean)
@@ -92,11 +92,11 @@ export function Automation() {
     }
   }
 
-  const body = (x: object) => ({ ...d, strefa: Number(d?.strefa), coupons: Number(d?.coupons), stake, ...x })
+  const body = (x: object) => ({ ...d, inspiracje: Number(d?.inspiracje), coupons: Number(d?.coupons), stake, ...x })
   const save = () => run(() => call("automation", body({}), undefined, "PUT"), t("auto.saved"))
   const create = () => run(() => call("automation", body({ create: true, enabled: true }), undefined, "PUT"), t("auto.created"))
   const remove = () => run(() => call("automation", {}, undefined, "DELETE"), t("auto.removed"))
-  const ok = okStrefa && okCoupons && okStake && okTimes
+  const ok = okInspiracje && okCoupons && okStake && okTimes
 
   return (
     <section>
@@ -140,8 +140,8 @@ export function Automation() {
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">{t("auto.hoursInfo")}</p>
               </fieldset>
-              <NumberField id="strefa-ile" label={t("auto.strefa")} value={d.strefa} set={(strefa) => set({ strefa })} ok={okStrefa}
-                hint={t("auto.strefaHint")} />
+              <NumberField id="inspiracje-ile" label={t("auto.inspiracje")} value={d.inspiracje} set={(inspiracje) => set({ inspiracje })} ok={okInspiracje}
+                hint={t("auto.inspiracjeHint")} />
               <div className="flex flex-wrap items-center gap-2 border-t pt-4">
                 {!sure ? <Button type="button" variant="ghost" onClick={() => setSure(true)}><Trash2 /> {t("auto.remove")}</Button> : (
                   <>
