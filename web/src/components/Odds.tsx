@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { AddTop, change, FILTER, FilterCell, Market, Note, num, OddsButton, PickBox, SortHead, Title, type Slip } from "@/components/bits"
+import { AddTop, change, HeadBox, FILTER, FilterCell, Market, Note, num, OddsButton, PickBox, SortHead, Title, type Slip } from "@/components/bits"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -102,7 +102,7 @@ export function Odds({ slip }: { slip: Slip }) {
                   <SortHead id="odds" right {...head}>{t("col.odds")}</SortHead>
                 </TableRow>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead />
+                  <FilterCell><HeadBox legs={rows.slice(0, shown)} slip={slip} /></FilterCell>
                   <FilterCell>
                     <div className="flex gap-1">
                       <Input aria-label={t("filter.text")} placeholder={t("filter.text")} value={f.text} onChange={(e) => set("text")(e.target.value)} className={`${FILTER} w-40`} />

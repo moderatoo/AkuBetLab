@@ -12,6 +12,7 @@ poza nazwami rynków STS).
 | `ako.py` | szanse, ranking kursów, składanie AKO, kupony na papierze i ich rozliczanie |
 | `inspiracje.py` | kupony z Inspiracji STS (dawniej Strefa): pobieranie i najczęstsze typy |
 | `stats.py` | zakładka Statystyki: kupony, trafność typów i źródeł (zawsze na tych samych meczach co kursy) |
+| `stsokno.py` | okno STS: osobna przeglądarka, w której program wpisuje kupon (`POST /api/sts`) |
 | `ai.py` | czat AI: dostawcy (Claude przez SDK, OpenAI przez Responses API, reszta przez chat/completions), klucze, narzędzia |
 | `AkuBetLab.bat` | uruchamianie bez konsoli: venv w `%LOCALAPPDATA%\akubetlab\venv`, biblioteki, serwer |
 | `api.py` | FastAPI: lokalne API i serwowanie `web/dist` |
@@ -68,6 +69,11 @@ zwykłe kursy mają klucz `1m...`, `16m...` to SuperOferta.
 Kursy z kuponu sprawdza `collect.refresh_odds` (`POST /api/odds`): tylko mecze z kuponu, co 30 s przy widocznej stronie, nie częściej niż co 20 s na mecz, stop po awarii.
 Nadpisuje kursy ostatniej zbiórki, a godzinę trzyma `sts_checked`; `Leg.ts` mówi, z kiedy jest kurs.
 Historia kursu to kolejne zbiórki w `sts_odds` (`ako.history`), a `Leg.first` to pierwszy zapisany kurs. Zmiana kursu jest tylko do wglądu: nie ma głosu przy wyborze typów.
+
+Kupon na stronie STS: `collect.sts_events` buduje wpisy z kanału (id typu `<produkt>_<rynek>_<linia>_<typ>`), a `stsokno.py`
+otwiera osobny Chrome/Edge (profil `CACHE/sts-okno`, DevTools tylko na 127.0.0.1:9333) i wpisuje je do `localStorage["betslip-cache"]`
+(`betslipEventEntityMap`, `betslipEventIds`, `betslipEvents`). Format podpatrzony; gdy STS go zmieni, poprawić te dwa miejsca.
+Program nigdy nie klika „Postaw”, nie loguje się do STS i nie akceptuje za użytkownika zgód na stronie.
 
 Paczka (`collect.FROZEN`) trzyma bazę w folderze użytkownika (`CACHE/data`), a nie obok kodu. Automat jest tylko na Windows; na Macu i Linuksie „Odśwież dane” pobiera też Strefę.
 

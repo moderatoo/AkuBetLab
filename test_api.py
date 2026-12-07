@@ -133,6 +133,7 @@ def test_simulator_coupons_stay_out_of_history(client):
     assert [x["id"] for x in client.get("/api/coupons?simulator=true").json()] == [cid]
     assert client.get("/api/simulator").json()[0]["coupons"] == 1
     assert client.get("/api/simulator?mine=true").json() == []
+    assert client.post("/api/sts", json={"picks": [{"match": "f0", "market": "Mecz", "pick": "1"}]}).status_code == 409  # nieznany mecz, bez pytania STS
     assert set(client.get("/api/proposals/why").json()) == {"candidates", "one", "ready", "prosoccer", "need"}
 
 
@@ -216,3 +217,14 @@ def test_every_message_has_translations():
     import api
     for pl, (en, uk) in api.MESSAGES.items():
         assert pl.count("{}") == en.count("{}") == uk.count("{}"), pl
+
+
+def test_coupon_can_be_edited(client):
+    cid = client.post("/api/coupons", json=slip(("f2", "1"), ("f3", "2"), mode="offline")).json()["id"]
+    k = client.get("/api/coupons").json()[0]
+    m = k["picks"][0]["match"]
+    assert client.put(f"/api/coupons/{cid}", json={"stake": 5, "mode": "online", "odds": {}}).status_code == 422
+    assert client.put(f"/api/coupons/{cid}", json={"stake": 5, "mode": "online", "odds": {m: 2.5}}).status_code == 200
+    e = client.get("/api/coupons").json()[0]
+    assert (e["stake"], e["mode"], e["style"], e["odds"], len(e["picks"])) == (5, "online", "wlasny", 2.5, 1)
+    assert client.put("/api/coupons/999", json={"stake": 5, "mode": "online", "odds": {m: 2}}).status_code == 404

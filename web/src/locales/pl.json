@@ -11,7 +11,7 @@
     "kursy": "Kursy",
     "ako": "AKO",
     "inspiracje": "Inspiracje",
-    "kupony": "Kupony",
+    "kupony": "Zagrane",
     "symulator": "Symulator",
     "statystyki": "Statystyki",
     "automaty": "Automaty",
@@ -112,7 +112,10 @@
   "addTop": {
     "button": "Dodaj pierwsze",
     "label": "Ile typów dodać z listy",
-    "suffix": "z listy"
+    "suffix": "z listy",
+    "all": "Zaznacz widoczne typy (do 50, po jednym z meczu)",
+    "none": "Odznacz widoczne typy",
+    "other": "Z tego meczu jest już inny typ na kuponie. Kliknij, żeby go zastąpić."
   },
   "odds": {
     "title": "Ciekawe kursy",
@@ -231,7 +234,16 @@
     "hint": "Online to kupony, które stawiasz sam w STS. Offline są tylko na papierze. „Odśwież dane” pobiera też wyniki i rozlicza kupony.",
     "loading": "Wczytuję kupony…",
     "empty": "Nie ma jeszcze żadnego kuponu. Wybierz propozycję w zakładce AKO i kliknij „Zagraj offline” albo „Zagraj online”.",
-    "settle": "Rozlicz kupony"
+    "settle": "Rozlicz kupony",
+    "edit": "Popraw",
+    "editTitle": "Popraw kupon {{id}}",
+    "editNote": "Gdy w STS coś wyszło inaczej: zmień stawkę, tryb albo kurs, usuń typ. Program przeliczy kupon od nowa.",
+    "editStake": "Stawka (zł)",
+    "editMode": "Tryb",
+    "editOdds": "Kurs: {{name}}",
+    "editRemove": "Usuń typ: {{name}}",
+    "editSave": "Zapisz zmiany",
+    "edited": "Kupon {{id}} poprawiony"
   },
   "auto": {
     "on": "Włączone",
@@ -439,10 +451,14 @@
     "notSaved": "Kupon nie jest jeszcze zapisany. Sprawdź nowe kursy i kliknij ponownie.",
     "partial": "Nie udało się sprawdzić wszystkich kursów w STS. Zapisuję ostatnie znane.",
     "savedOnline": "Kupon {{id}} zapisany. Teraz postaw go w STS.",
-    "saved": "Zapisany w zakładce Kupony",
+    "saved": "Zapisany w zakładce Zagrane",
     "online": "Zagraj online",
     "offline": "Zagraj offline",
-    "stake": "Stawka w zł"
+    "stake": "Stawka w zł",
+    "inSts": "Kupon jest w oknie STS. Gdy go postawisz, zapisz go tutaj. Jeśli w STS zmieniłeś typy, popraw je też tu przed zapisem.",
+    "placed": "Postawiony w STS: zapisz online",
+    "again": "Wpisz do STS jeszcze raz",
+    "notPlaced": "Nie postawiłem"
   },
   "chat": {
     "idea1": "Co ciekawego jest dziś do zagrania?",
@@ -504,6 +520,7 @@
     "titles": {
       "projekt": "O projekcie",
       "start": "Od czego zacząć",
+      "sts": "Kupon w STS",
       "uruchamianie": "Uruchamianie i ustawienia",
       "czat": "Czat AI",
       "zakladki": "Zakładki",
@@ -520,7 +537,7 @@
       "Kursy na żółtym kuponie program sprawdza w STS sam co 30 sekund i jeszcze raz po kliknięciu „Zagraj”. Gdy któryś się zmieni, najpierw Ci to pokaże.",
       "Weź propozycję z zakładki AKO albo zaznacz własne typy w Kursach lub Inspiracjach.",
       "Ustaw stawkę i wybierz „Zagraj offline”, jeśli chcesz tylko sprawdzić pomysł.",
-      "„Zagraj online” zapisuje kupon i pokazuje linki do meczów. Zakład w STS stawiasz sam.",
+      "„Zagraj online” wpisuje kupon w oknie STS. Zakład stawiasz sam, a potem klikasz „Postawiony w STS: zapisz online”, żeby kupon trafił do historii.",
       "Wyniki wpadają przy kolejnym pobraniu danych, a kupony rozliczają się same."
     ],
     "run": [
@@ -555,7 +572,7 @@
         "Typy, które powtarzają się w kuponach innych graczy STS."
       ],
       [
-        "Kupony",
+        "Zagrane",
         "Twoja historia, osobno online i offline, z bilansem."
       ],
       [
@@ -723,6 +740,16 @@
       "author": "Autor",
       "contact": "Kontakt",
       "coffeeText": "Program jest darmowy. Jeśli Ci się przydaje, możesz postawić mi kawę:"
+    },
+    "sts": {
+      "intro": "„Zagraj online” otwiera STS w osobnym oknie przeglądarki i sam wpisuje do kuponu wybrane typy z aktualnymi kursami STS oraz stawkę. Zakład stawiasz zawsze Ty.",
+      "steps": [
+        "Kliknij „Zagraj online” na żółtym kuponie (albo „Wypełnij kupon w STS” w zakładce Zagrane).",
+        "Otworzy się okno STS z gotowym kuponem. Sprawdź typy, kursy i stawkę, a potem sam kliknij „Postaw”.",
+        "Wróć do programu i kliknij „Postawiony w STS: zapisz online”, żeby kupon trafił do historii."
+      ],
+      "login": "Okno STS ma własny profil przeglądarki, więc za pierwszym razem trzeba się w nim zalogować do STS. Kupon zostaje po zalogowaniu, a logowanie pamięta się na następne razy. Bez logowania kupon też się wpisze, tylko „Postaw” poprosi o konto.",
+      "limits": "Potrzebny jest Chrome albo Edge. Typy, których STS akurat nie przyjmuje (wstrzymane, mecz się zaczął), nie trafią na kupon i program o tym powie. Wpisanie zastępuje to, co było w kuponie STS w tym oknie."
     }
   },
   "step": {
@@ -750,5 +777,9 @@
   },
   "skip": "Przejdź do treści",
   "tabsLeft": "Poprzednie zakładki",
-  "tabsRight": "Następne zakładki"
+  "tabsRight": "Następne zakładki",
+  "sts": {
+    "opened": "Kupon jest w oknie STS. Sprawdź go i postaw sam, a potem kliknij tu „Postawiony w STS: zapisz online”.",
+    "fill": "Wypełnij kupon w STS"
+  }
 }

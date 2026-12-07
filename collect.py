@@ -217,6 +217,49 @@ def parse_sts_feed(data, fid):
     return out
 
 
+def sts_events(data, fid, wanted):
+    """Wpisy do kuponu na stronie STS (betslip-cache) dla typow [(rynek, typ)] jednego meczu.
+    Ksztalt podpatrzony w kuponie STS; jesli STS go zmieni, trzeba poprawic tylko to miejsce."""
+    S = data["B"]["S"]["1"]
+    [(cid, country)] = S["C"].items()
+    [(tid, league)] = country["T"].items()
+    fx = league["FX"][fid]
+    out = {}
+    for key, product in data["P"].items():
+        if not key.startswith("1m") or product.get("f") != fid:
+            continue
+        for mid, market in (product.get("m") or {}).items():
+            meta = S["m"].get(mid, {})
+            for lid, line in (market.get("l") or {}).items():
+                for oid, o in ((line or {}).get("o") or {}).items():
+                    name = o.get("n") or meta.get("o", {}).get(oid, {}).get("n") or ""
+                    if (meta.get("n"), name) in wanted and o.get("O") and not o.get("s") and not line.get("s"):
+                        out[meta["n"], name] = dict(
+                            id=f"{key}_{mid}_{lid}_{oid}", productType=1, status="ACTIVE", isChecked=True, isFix=False,
+                            sport=dict(id="1", code="pilka-nozna", name=S["n"]),
+                            category=dict(id=cid, name=country["n"].strip()), tournament=dict(id=tid, name=league["n"].strip()),
+                            match=dict(id=fid, name=f"{fx['H']['n'].strip()} - {fx['A']['n'].strip()}"),
+                            market=dict(id=f"{key}_{mid}", name=meta["n"]), line=dict(id=f"{key}_{mid}_{lid}", name=meta["n"]),
+                            outcome=dict(id=f"{key}_{mid}_{lid}_{oid}", name=name, value=float(o["O"]), gameChanger=False, superSub=False),
+                            isRace=False, prematch=dict(gameStartTime=fx["t"]))
+    return out
+
+
+def sts_slip(picks):
+    """Wpisy kuponu STS dla [(mecz, rynek, typ)] prosto z kanalu STS. Zwraca (wpisy, typy, ktorych nie ma w ofercie)."""
+    by_match = {}
+    for m, market, pick in picks:
+        by_match.setdefault(m, set()).add((market, pick))
+    found = {}
+    with open_feed() as ws:
+        for m, wanted in by_match.items():
+            try:
+                found |= {(m, *k): v for k, v in sts_events(read_feed(ws, m), m, wanted).items()}
+            except (ValueError, KeyError, TypeError, AttributeError, TimeoutError):
+                pass
+    return [found[p] for p in picks if p in found], [p for p in picks if p not in found]
+
+
 def parse_popular(page):
     out = []
     for chunk in re.split(r'(?=id="event-f\d+")', page)[1:]:

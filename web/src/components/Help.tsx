@@ -8,7 +8,7 @@ import { date, useApi } from "@/lib/api"
 import i18n, { lang } from "@/lib/i18n"
 import type pl from "@/locales/pl.json"
 
-const SECTIONS = ["projekt", "start", "uruchamianie", "czat", "zakladki", "droga", "zrodla", "typy", "slowa", "pliki", "zmiany", "licencja"] as const
+const SECTIONS = ["projekt", "start", "sts", "uruchamianie", "czat", "zakladki", "droga", "zrodla", "typy", "slowa", "pliki", "zmiany", "licencja"] as const
 const LINKS = ["https://www.sts.pl", "https://www.sts.pl/strefa-inspiracji/lobby", "https://www.football-data.co.uk/",
   "https://www.prosoccer.gr/en/football/predictions/", "https://www.zulubet.com/", "https://www.statarea.com/predictions"]
 const List = ({ items, ordered }: { items: string[]; ordered?: boolean }) => {
@@ -77,6 +77,12 @@ export function Help() {
               <p className="mb-2 font-heading text-lg font-bold">⚠ {h.about.warn_title}</p>
               <List items={h.about.warn} />
             </div>
+          </Part>
+          <Part id="sts" title={h.titles.sts}>
+            <p className="max-w-[70ch]">{h.sts.intro}</p>
+            <div className="mt-2"><List ordered items={h.sts.steps} /></div>
+            <p className="mt-2 max-w-[70ch]">{h.sts.login}</p>
+            <p className="mt-2 max-w-[70ch] text-muted-foreground">{h.sts.limits}</p>
           </Part>
           <Part id="start" title={h.titles.start}><List ordered items={h.start} /></Part>
           <Part id="uruchamianie" title={h.titles.uruchamianie}><List ordered items={h.run} /></Part>

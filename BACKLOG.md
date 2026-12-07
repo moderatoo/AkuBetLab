@@ -14,7 +14,6 @@ Kolejność = priorytet. Ukończone rzeczy przenosimy do „Zrobione” z datą.
 - [ ] Po kilku tygodniach (ok. 300 meczów z wynikiem) ocenić Statareę względem kursów i sprzeciwy Zulubet w naszych ligach.
 - [ ] **Filtr Claude:** newsy o meczach z listy (kontuzje, rotacja, motywacja), odrzucenie typu tylko z powodem i źródłem.
 - [ ] API-Football jako trzecie źródło prognoz (użytkownik zakłada darmowe konto, klucz w zmiennej środowiskowej).
-- [ ] **Koszyk STS:** „Zagraj online” wypełnia kupon przez Playwright, zakład klika użytkownik (dziś: linki do meczów).
 - [ ] Ranking graczy z Inspiracji według zysku, nie skuteczności (wymaga zapisywania, kto postawił; teraz tego nie robimy).
 - [ ] Więcej lig i rynków (handicap, połowy; połowy wymagają wyników do przerwy).
 
@@ -26,6 +25,8 @@ Kolejność = priorytet. Ukończone rzeczy przenosimy do „Zrobione” z datą.
 
 ### 0.2.0
 
+- 2026-12-07: „Zagraj online” otwiera STS w osobnym oknie przeglądarki i sam wpisuje tam kupon z aktualnymi kursami STS i stawką. Zakład klikasz sam, a kupon trafia do historii po „Postawiony w STS: zapisz online”.
+- 2026-12-07: Kursy i Inspiracje: pole w nagłówku zaznacza albo odznacza widoczne typy; „Dodaj pierwsze” zastępuje inny typ z tego samego meczu zamiast go pomijać; szary kwadrat oznacza mecz, z którego inny typ jest już na kuponie.
 - 2026-12-07: Pomoc: dział „O projekcie” z ostrzeżeniem przed hazardem i telefonem zaufania, link do postawienia kawy i dział „Licencja i autor”.
 - 2026-12-07: wygodniej na telefonie (zwarty nagłówek, zakładki w jednym przewijanym rzędzie, czat jako kółko, sama ikona języka, sam wiek kursów, strzałki przy zakładkach) i z klawiatury (link „Przejdź do treści”, większe pola wyboru).
 - 2026-12-07: zakładka Strefa nazywa się teraz Inspiracje (stare dane przechodzą same); opisy zakładek szersze; AKO i Inspiracje pokazują źródła danych z linkami.

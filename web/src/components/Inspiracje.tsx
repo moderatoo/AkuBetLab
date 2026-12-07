@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { AddTop, FILTER, FilterCell, Market, Note, num, OddsButton, PickBox, SortHead, Title, type Slip } from "@/components/bits"
+import { AddTop, FILTER, HeadBox, FilterCell, Market, Note, num, OddsButton, PickBox, SortHead, Title, type Slip } from "@/components/bits"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -84,7 +84,7 @@ export function Inspiracje({ slip }: { slip: Slip }) {
                   <SortHead id="odds" right {...head}>{t("col.odds")}</SortHead>
                 </TableRow>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead />
+                  <FilterCell><HeadBox legs={rows.slice(0, shown).flatMap((x) => x.ours ?? [])} slip={slip} /></FilterCell>
                   <FilterCell>
                     <Input aria-label={t("inspiracje.minCount")} placeholder={t("filter.from")} inputMode="numeric" value={f.count} onChange={(e) => set("count")(e.target.value)} className={`${FILTER} w-20`} />
                   </FilterCell>

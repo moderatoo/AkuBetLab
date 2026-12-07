@@ -161,3 +161,15 @@ def test_old_strefa_database_is_renamed():
     assert db.execute("SELECT * FROM inspiracje_coupons").fetchall() == [("k1",)]
     assert db.execute("SELECT * FROM coupons").fetchone() == ("popularne w inspiracjach", '[{"inspiracje": 3, "za": ["Inspiracje"]}]')
     assert dict(db.execute("SELECT * FROM settings")) == {"inspiracje": "20", "off": '["popularne w inspiracjach"]'}
+
+
+def test_sts_events_build_betslip_entries():
+    data = {"B": {"S": {"1": {"n": "Piłka Nożna", "m": {"1": {"n": "Mecz", "o": {"1": {"n": "1"}, "2": {"n": "X"}, "3": {"n": "2"}}}},
+                              "C": {"1": {"n": "Anglia", "T": {"17": {"n": "Premier League",
+                                    "FX": {"f9": {"H": {"n": "A"}, "A": {"n": "B"}, "t": "2026-12-13T14:00:00Z"}}}}}}}}},
+            "P": {"1m5": {"f": "f9", "m": {"1": {"l": {"1": {"o": {"1": {"O": 3.1}, "2": {"O": 3.0}, "3": {"O": 2.4, "s": 1}}}}}}},
+                  "16m5": {"f": "f9", "m": {}}}}
+    got = c.sts_events(data, "f9", {("Mecz", "1"), ("Mecz", "2")})
+    assert list(got) == [("Mecz", "1")]  # wstrzymany typ odpada
+    e = got["Mecz", "1"]
+    assert (e["id"], e["outcome"]["value"], e["match"]["name"], e["tournament"]["id"]) == ("1m5_1_1_1", 3.1, "A - B", "17")

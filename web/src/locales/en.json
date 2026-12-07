@@ -11,7 +11,7 @@
     "kursy": "Odds",
     "ako": "Accas",
     "inspiracje": "Inspirations",
-    "kupony": "Slips",
+    "kupony": "Played",
     "symulator": "Simulator",
     "statystyki": "Statistics",
     "automaty": "Automation",
@@ -108,7 +108,10 @@
   "addTop": {
     "button": "Add the first",
     "label": "How many picks to add from the list",
-    "suffix": "from the list"
+    "suffix": "from the list",
+    "all": "Select visible picks (up to 50, one per match)",
+    "none": "Unselect visible picks",
+    "other": "Another pick from this match is already on the slip. Click to replace it."
   },
   "odds": {
     "title": "Interesting odds",
@@ -227,7 +230,16 @@
     "hint": "Online slips are the ones you place yourself at STS. Offline slips exist only on paper. “Refresh data” also downloads results and settles slips.",
     "loading": "Loading slips…",
     "empty": "There are no slips yet. Pick a suggestion in the Accas tab and click “Play offline” or “Play online”.",
-    "settle": "Settle slips"
+    "settle": "Settle slips",
+    "edit": "Edit",
+    "editTitle": "Edit slip {{id}}",
+    "editNote": "If something came out differently in STS: change the stake, mode or odds, or remove a pick. The program will recalculate the slip.",
+    "editStake": "Stake (PLN)",
+    "editMode": "Mode",
+    "editOdds": "Odds: {{name}}",
+    "editRemove": "Remove pick: {{name}}",
+    "editSave": "Save changes",
+    "edited": "Slip {{id}} updated"
   },
   "auto": {
     "on": "On",
@@ -433,10 +445,14 @@
     "notSaved": "The slip is not saved yet. Check the new odds and click again.",
     "partial": "Could not check all odds at STS. Saving the last known ones.",
     "savedOnline": "Slip {{id}} saved. Now place it at STS.",
-    "saved": "Saved in the Slips tab",
+    "saved": "Saved in the Played tab",
     "online": "Play online",
     "offline": "Play offline",
-    "stake": "Stake in PLN"
+    "stake": "Stake in PLN",
+    "inSts": "The slip is in the STS window. Once you place it, save it here. If you changed picks at STS, change them here too before saving.",
+    "placed": "Placed at STS: save as online",
+    "again": "Enter into STS again",
+    "notPlaced": "I did not place it"
   },
   "chat": {
     "idea1": "What is interesting to play today?",
@@ -498,6 +514,7 @@
     "titles": {
       "projekt": "About the project",
       "start": "Getting started",
+      "sts": "Slip at STS",
       "uruchamianie": "Launching and settings",
       "czat": "AI chat",
       "zakladki": "Tabs",
@@ -514,7 +531,7 @@
       "The program checks the odds on the yellow slip at STS every 30 seconds and once more when you click “Play”. If any change, it shows you first.",
       "Take a suggestion from the Accas tab or tick your own picks in Odds or Inspirations.",
       "Set the stake and choose “Play offline” if you only want to test an idea.",
-      "“Play online” saves the slip and shows links to the matches. You place the bet at STS yourself.",
+      "“Play online” fills the slip in the STS window. You place the bet yourself, then click “Placed at STS: save as online” so the slip goes into the history.",
       "Results arrive with the next data download and slips settle on their own."
     ],
     "run": [
@@ -549,7 +566,7 @@
         "Picks that repeat on other STS players' slips."
       ],
       [
-        "Slips",
+        "Played",
         "Your history, online and offline separately, with a balance."
       ],
       [
@@ -717,6 +734,16 @@
       "author": "Author",
       "contact": "Contact",
       "coffeeText": "The program is free. If you find it useful, you can buy me a coffee:"
+    },
+    "sts": {
+      "intro": "“Play online” opens STS in a separate browser window and enters the chosen picks with current STS odds and the stake into the betslip. You always place the bet yourself.",
+      "steps": [
+        "Click “Play online” on the yellow slip (or “Fill the slip at STS” in the Played tab).",
+        "An STS window opens with the slip ready. Check the picks, odds and stake, then click “Place bet” yourself.",
+        "Go back to the program and click “Placed at STS: save as online” so the slip goes into the history."
+      ],
+      "login": "The STS window has its own browser profile, so the first time you need to log in to STS there. The slip stays after logging in and the login is remembered next time. Without logging in the slip is still filled, but “Place bet” will ask for an account.",
+      "limits": "You need Chrome or Edge. Picks STS does not accept right now (suspended, match started) are not added and the program tells you. Filling replaces whatever was in the STS betslip in that window."
     }
   },
   "step": {
@@ -744,5 +771,9 @@
   },
   "skip": "Skip to content",
   "tabsLeft": "Previous tabs",
-  "tabsRight": "Next tabs"
+  "tabsRight": "Next tabs",
+  "sts": {
+    "opened": "The slip is in the STS window. Check it and place it yourself, then click “Placed at STS: save as online” here.",
+    "fill": "Fill the slip at STS"
+  }
 }

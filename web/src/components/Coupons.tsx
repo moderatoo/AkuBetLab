@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowUp, Ban, Check, Clock, ExternalLink, Trash2, X } from "lucide-react"
-import { useState, type ReactNode } from "react"
+import { ArrowDown, ArrowUp, Ban, Check, Clock, ExternalLink, Pencil, Trash2, X } from "lucide-react"
+import { useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { call, chance, odds, styleName, useApi, when, zl, type Coupon } from "@/lib/api"
 import i18n from "@/lib/i18n"
+import { openSts } from "@/lib/sts"
 import { clearFilters, isFiltered, setView, useView, type Views } from "@/lib/view"
 
 const STATE = {
@@ -67,6 +68,60 @@ function VoidButton({ match, name, on, saved }: { match: string; name: string; o
       }, (e) => toast.error(e.message))}>
       {on ? i18n.t("act.undo") : i18n.t("coupons.void")}
     </Button>
+  )
+}
+
+/** Poprawka kuponu w oknie (natywny <dialog>): stawka, tryb, kursy, usuwanie typow. Python liczy reszte. */
+function EditCoupon({ k, saved }: { k: Coupon; saved: () => void }) {
+  const { t } = useTranslation()
+  const ref = useRef<HTMLDialogElement>(null)
+  const [stake, setStake] = useState(String(k.stake))
+  const [mode, setMode] = useState(k.mode)
+  const [legs, setLegs] = useState<Record<string, string>>({})
+  const num = (s: string) => Number(s.replace(",", "."))
+  const show = () => {
+    setStake(String(k.stake)); setMode(k.mode)
+    setLegs(Object.fromEntries(k.picks.map((x) => [x.match, String(x.odds)])))
+    ref.current?.showModal()
+  }
+  const save = () => call(`coupons/${k.id}`, { stake: num(stake), mode, odds: Object.fromEntries(Object.entries(legs).map(([m, o]) => [m, num(o)])) }, undefined, "PUT")
+    .then(() => { toast.success(t("coupons.edited", { id: k.id })); ref.current?.close(); saved() }, (e) => toast.error(e.message))
+  return (
+    <>
+      <Button size="sm" variant="ghost" onClick={show}><Pencil /> {t("coupons.edit")}</Button>
+      <dialog ref={ref} aria-labelledby={`edit-${k.id}`} className="m-auto w-[min(40rem,95vw)] rounded-lg border bg-card p-5 text-foreground backdrop:bg-black/60">
+        <h2 id={`edit-${k.id}`} className="mb-1 font-heading text-xl">{t("coupons.editTitle", { id: k.id })}</h2>
+        <p className="mb-4 text-sm text-muted-foreground">{t("coupons.editNote")}</p>
+        <div className="mb-4 flex flex-wrap items-end gap-4">
+          <label className="grid gap-1 text-sm">{t("coupons.editStake")}
+            <Input type="number" min={2} max={1000} step="0.01" value={stake} onChange={(e) => setStake(e.target.value)} className="w-28" />
+          </label>
+          <label className="grid gap-1 text-sm">{t("coupons.editMode")}
+            <select value={mode} onChange={(e) => setMode(e.target.value as Mode)} className="h-9 rounded-md border bg-card px-2">
+              <option value="online">online</option><option value="offline">offline</option>
+            </select>
+          </label>
+        </div>
+        <ul className="mb-4 divide-y border-y">
+          {k.picks.filter((x) => x.match in legs).map((x) => (
+            <li key={x.match} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+              <span className="font-medium">{x.name}</span>
+              <Market {...x} />
+              <span className="ml-auto flex items-center gap-2">
+                <Input type="number" min={1.01} max={1000} step="0.01" aria-label={t("coupons.editOdds", { name: x.name })}
+                  value={legs[x.match]} onChange={(e) => setLegs({ ...legs, [x.match]: e.target.value })} className="w-24" />
+                <Button size="icon" variant="ghost" aria-label={t("coupons.editRemove", { name: x.name })} disabled={Object.keys(legs).length < 2}
+                  onClick={() => { const { [x.match]: _, ...rest } = legs; setLegs(rest) }}><Trash2 /></Button>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={() => ref.current?.close()}>{t("coupons.keep")}</Button>
+          <Button onClick={save}>{t("coupons.editSave")}</Button>
+        </div>
+      </dialog>
+    </>
   )
 }
 
@@ -132,7 +187,15 @@ function CouponCard({ k, open, reload }: { k: Coupon; open?: boolean; reload: ()
           </li>
         ))}
       </ul>
-      {k.mode !== "symulator" && <div className="flex justify-end border-t p-3"><DeleteCoupon id={k.id} deleted={reload} /></div>}
+      {k.mode !== "symulator" && (
+        <div className="flex flex-wrap justify-end gap-2 border-t p-3">
+          {k.mode === "online" && k.picks.every((x) => !x.void && x.score === null && new Date(x.kickoff) > new Date()) && (
+            <Button variant="outline" onClick={() => openSts(k.picks, k.stake)}>{t("sts.fill")} <ExternalLink className="size-3.5" /></Button>
+          )}
+          <EditCoupon k={k} saved={reload} />
+          <DeleteCoupon id={k.id} deleted={reload} />
+        </div>
+      )}
     </details>
   )
 }

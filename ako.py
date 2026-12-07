@@ -289,6 +289,24 @@ def load_void(db):
     return {m for m, in db.execute("SELECT match_id FROM results WHERE score = ?", (VOID,))}
 
 
+def edit_coupon(db, cid, stake, mode, odds):
+    """Poprawka po rozjezdzie z STS: stawka, tryb, kursy typow (odds: {mecz: kurs}); typy spoza odds wypadaja.
+    Kupon liczony od nowa; po usunieciu typu strategia to 'wlasny', zeby nie psuc porownania strategii."""
+    row = db.execute("SELECT style, legs FROM coupons WHERE id = ? AND mode != 'symulator'", (cid,)).fetchone()
+    if not row:
+        return False
+    legs = [dict(x, odds=odds[x["match"]]) for x in json.loads(row[1]) if x["match"] in odds]
+    if not legs:
+        raise ValueError("Kupon musi mieć choć jeden typ.")
+    void = load_void(db)
+    left = [x for x in legs if x["match"] not in void]
+    style = row[0] if len(legs) == len(json.loads(row[1])) else "wlasny"
+    db.execute("UPDATE coupons SET stake=?, mode=?, style=?, legs=?, odds=?, p=?, won=NULL, paid=NULL WHERE id=?",
+               (stake, mode, style, json.dumps(legs), math.prod(x["odds"] for x in left), math.prod(x["p"] for x in left), cid))
+    settle(db)
+    return True
+
+
 def set_result(db, match, score):
     """Wynik wpisany recznie, VOID albo None (cofniecie). Kupony z tym meczem liczy od nowa."""
     db.execute("DELETE FROM results WHERE match_id = ?", (match,))

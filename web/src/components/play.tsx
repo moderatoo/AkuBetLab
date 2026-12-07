@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { announceFresh, call, key, odds, useFresh, type Leg, type Priced } from "@/lib/api"
 import i18n from "@/lib/i18n"
+import { openSts } from "@/lib/sts"
 
 export type Mode = "online" | "offline"
 
@@ -64,11 +65,19 @@ export const showChanges = (changed: string[]) =>
 
 type PlayProps = { check: () => Promise<Check>; body: string; ready: boolean; style: string; played: (mode: Mode, id: number) => void }
 
-/** Oba przyciski zapisuja kupon w historii; online oznacza, ze uzytkownik postawi go sam w STS. */
+/** Offline zapisuje od razu. Online najpierw wpisuje kupon w STS, a do historii trafia dopiero,
+ *  gdy uzytkownik potwierdzi, ze postawil go w STS (program nie wie, co sie tam stalo). */
 export function PlayButtons({ check, body, ready, style, played }: PlayProps) {
   const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState("")
+  const [inSts, setInSts] = useState("")
+  async function toSts() {
+    setBusy(true)
+    const { picks, stake } = JSON.parse(body)
+    if (await openSts(picks, stake)) setInSts(body)
+    setBusy(false)
+  }
   async function play(mode: Mode) {
     setBusy(true)
     try {
@@ -90,9 +99,19 @@ export function PlayButtons({ check, body, ready, style, played }: PlayProps) {
     }
   }
   if (done === body) return <p className="py-2 font-medium">{t("play.saved")}</p>
+  if (inSts === body) return (
+    <div className="grid gap-2">
+      <p className="text-sm">{t("play.inSts")}</p>
+      <Button size="lg" className="text-base" disabled={busy || !ready} onClick={() => play("online")}>{t("play.placed")}</Button>
+      <div className="flex flex-wrap justify-between gap-2 text-sm">
+        <button className="underline underline-offset-2" disabled={busy} onClick={toSts}>{t("play.again")}</button>
+        <button className="underline underline-offset-2" onClick={() => setInSts("")}>{t("play.notPlaced")}</button>
+      </div>
+    </div>
+  )
   return (
     <div className="flex flex-wrap gap-2">
-      <Button size="lg" className="flex-1 text-base" disabled={busy || !ready} onClick={() => play("online")}>{t("play.online")}</Button>
+      <Button size="lg" className="flex-1 text-base" disabled={busy || !ready} onClick={toSts}>{t("play.online")}</Button>
       <Button size="lg" className="flex-1 bg-offline text-base text-offline-foreground hover:bg-offline/85" disabled={busy || !ready} onClick={() => play("offline")}>
         {t("play.offline")}
       </Button>

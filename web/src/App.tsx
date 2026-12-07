@@ -120,7 +120,10 @@ export default function App() {
     // jeden typ na mecz: nowy zastepuje poprzedni
     toggle: (x) =>
       setPicks((ps) => (ps.some((p) => key(p) === key(x)) ? ps.filter((p) => key(p) !== key(x)) : [...ps.filter((p) => p.match !== x.match), x])),
-    add: (xs) => setPicks((ps) => [...ps, ...xs.filter((x) => !ps.some((p) => p.match === x.match))]),
+    // typ z listy zastepuje inny typ z tego samego meczu, tak jak przy zaznaczaniu
+    add: (xs) => setPicks((ps) => [...ps.filter((p) => !xs.some((x) => x.match === p.match)), ...xs]),
+    taken: (m) => picks.some((p) => p.match === m),
+    remove: (xs) => setPicks((ps) => ps.filter((p) => !xs.some((x) => key(x) === key(p)))),
   }
   const played = (mode: Mode, id: number) => {
     setLast(id)

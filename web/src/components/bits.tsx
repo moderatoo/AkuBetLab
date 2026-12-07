@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 import { Tooltip } from "radix-ui"
-import { useState, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
@@ -12,7 +12,7 @@ import i18n from "@/lib/i18n"
 /** Rynek i typ czytelnie, np. do etykiet dla czytnika ekranu. */
 export const legText = (x: Pick<Leg, "market" | "pick">) => `${marketName(x.market)}: ${pickName(x.pick)}`
 
-export type Slip = { has: (k: string) => boolean; toggle: (x: Leg) => void; add: (xs: Leg[]) => void }
+export type Slip = { has: (k: string) => boolean; toggle: (x: Leg) => void; add: (xs: Leg[]) => void; remove: (xs: Leg[]) => void; taken: (match: string) => boolean }
 
 export function Market({ market, pick }: { market: string; pick: string }) {
   return (
@@ -155,10 +155,36 @@ export function SortHead<S extends string>({ id, sort, desc, click, right, child
   )
 }
 
+/** Szary kwadrat: z tego meczu jest juz inny typ na kuponie (klikniecie go zastapi). */
 export function PickBox({ leg, slip }: { leg: Leg; slip: Slip }) {
+  const { t } = useTranslation()
+  const on = slip.has(key(leg)), other = !on && slip.taken(leg.match)
   return (
-    <input type="checkbox" checked={slip.has(key(leg))} onChange={() => slip.toggle(leg)}
-      aria-label={`${leg.name}, ${legText(leg)}`} className="block size-6 accent-primary" />
+    <input type="checkbox" checked={on} onChange={() => slip.toggle(leg)} title={other ? t("addTop.other") : undefined}
+      aria-label={`${leg.name}, ${legText(leg)}${other ? `. ${t("addTop.other")}` : ""}`}
+      className={`block size-6 accent-primary ${other ? "opacity-40" : ""}`} />
+  )
+}
+
+/** Pierwsze n typow z listy, po jednym z meczu (na kuponie moze byc tylko jeden typ z meczu). */
+const firstPerMatch = (legs: Leg[], n: number) => {
+  const one = new Map<string, Leg>()
+  for (const x of legs) if (one.size < n && !one.has(x.match)) one.set(x.match, x)
+  return [...one.values()]
+}
+
+/** Pole w naglowku: zaznacza widoczne typy (do 50, po jednym z meczu) albo zdejmuje je z kuponu. */
+export function HeadBox({ legs, slip }: { legs: Leg[]; slip: Slip }) {
+  const { t } = useTranslation()
+  const box = useRef<HTMLInputElement>(null)
+  const take = firstPerMatch(legs, 50) // API przyjmuje do 50 typow
+  const all = take.length > 0 && take.every((x) => slip.has(key(x)))
+  const some = legs.some((x) => slip.has(key(x)))
+  useEffect(() => { if (box.current) box.current.indeterminate = some && !all })
+  return (
+    <input ref={box} type="checkbox" checked={all} disabled={!legs.length} aria-label={all || some ? t("addTop.none") : t("addTop.all")}
+      title={all || some ? t("addTop.none") : t("addTop.all")}
+      onChange={() => (all || some ? slip.remove(legs) : slip.add(take))} className="block size-6 accent-primary" />
   )
 }
 
@@ -172,9 +198,7 @@ export function AddTop({ legs, slip }: { legs: Leg[]; slip: Slip }) {
       className="flex items-center gap-2"
       onSubmit={(e) => {
         e.preventDefault()
-        const one = new Map<string, Leg>()
-        for (const x of legs) if (!one.has(x.match)) one.set(x.match, x)
-        slip.add([...one.values()].slice(0, Number(take)))
+        slip.add(firstPerMatch(legs, Number(take)))
       }}
     >
       <Button type="submit" disabled={!ok || !legs.length}>{t("addTop.button")}</Button>

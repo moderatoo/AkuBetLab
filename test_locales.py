@@ -23,3 +23,4 @@ def test_every_language_has_every_text():
         for k, v in pl["help"].items():
             if isinstance(v, list):
                 assert len(other["help"][k]) == len(v), k
+

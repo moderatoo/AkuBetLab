@@ -24,8 +24,10 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 import ai
 import ako
 import stats
+import stsokno
+from websockets.exceptions import WebSocketException
 import inspiracje
-from collect import CACHE, FROZEN, UTC, connect, iso, load_settings, refresh_odds, save_settings
+from collect import CACHE, FROZEN, UTC, connect, iso, load_matches, load_settings, refresh_odds, save_settings, sts_slip
 
 HOST, PORT = "127.0.0.1", int(os.environ.get("AKUBETLAB_PORT", 8765))
 ROOT = Path(__file__).resolve().parent
@@ -203,6 +205,26 @@ def check_odds(db: DB, slip: Slip):
     return dict(failed=len(failed), odds={f"{p.match}|{p.market}|{p.pick}": known.get((p.match, p.market, p.pick)) for p in slip.picks})
 
 
+@app.post("/api/sts")
+def sts_basket(db: DB, slip: Slip):
+    """Otwiera STS w osobnym oknie przegladarki i wpisuje tam kupon. Zaklad stawia uzytkownik."""
+    now = datetime.now(UTC)
+    upcoming = {m["id"] for m in load_matches(db) if m["kickoff"] > now}
+    if any(p.match not in upcoming for p in slip.picks):  # do STS pytamy tylko o znane mecze przed startem
+        raise HTTPException(409, "Część meczów z kuponu już się zaczęła albo ich nie znamy.")
+    try:
+        events, missing = sts_slip([(p.match, p.market, p.pick) for p in slip.picks])
+    except OSError:
+        raise HTTPException(502, "Nie udało się połączyć z STS.")
+    if missing:
+        raise HTTPException(409, f"Tych typów nie ma teraz w ofercie STS: {len(missing)}.")
+    try:
+        stsokno.fill(events, slip.stake)
+    except (OSError, RuntimeError, WebSocketException) as e:
+        raise HTTPException(502, str(e) if isinstance(e, RuntimeError) else "Nie udało się sterować oknem STS.")
+    return dict(picks=len(events))
+
+
 @app.get("/api/coupons")
 def coupons(db: DB, simulator: bool = False):
     scores, void = ako.load_scores(db), ako.load_void(db)
@@ -243,6 +265,23 @@ def delete(db: DB, cid: int):
     with db:
         if not db.execute("DELETE FROM coupons WHERE id = ?", (cid,)).rowcount:
             raise HTTPException(404, "Tego kuponu już nie ma.")
+    return dict(ok=True)
+
+
+class Edit(BaseModel):
+    stake: Stake
+    mode: Literal["online", "offline"]
+    odds: dict[str, Annotated[float, Field(ge=1.01, le=1000)]] = Field(min_length=1, max_length=50)
+
+
+@app.put("/api/coupons/{cid}")
+def edit(db: DB, cid: int, e: Edit):
+    with db:
+        try:
+            if not ako.edit_coupon(db, cid, e.stake, e.mode, e.odds):
+                raise HTTPException(404, "Tego kuponu już nie ma.")
+        except ValueError as x:
+            raise HTTPException(409, str(x))
     return dict(ok=True)
 
 
@@ -457,6 +496,14 @@ if DIST.exists():
 # --- komunikaty dla uzytkownika w jezyku strony (naglowek Accept-Language) ---
 # Kluczem jest polski tekst; {} to wstawiona wartosc. Nowy komunikat dopisz tutaj, test pilnuje kompletnosci.
 MESSAGES = {
+    "Kupon musi mieć choć jeden typ.": ("A slip needs at least one pick.", "У купоні має бути хоча б один прогноз."),
+    "Nie znaleziono przeglądarki Chrome ani Edge.": ("Chrome or Edge browser not found.", "Не знайдено браузера Chrome або Edge."),
+    "Okno STS się nie otworzyło.": ("The STS window did not open.", "Вікно STS не відкрилося."),
+    "Strona STS się nie załadowała. Spróbuj jeszcze raz.": ("The STS page did not load. Try again.", "Сторінка STS не завантажилася. Спробуйте ще раз."),
+    "Nie udało się sterować oknem STS.": ("Could not control the STS window.", "Не вдалося керувати вікном STS."),
+    "Część meczów z kuponu już się zaczęła albo ich nie znamy.": ("Some matches on the slip have already started or are unknown.", "Деякі матчі з купона вже почалися або невідомі."),
+    "Nie udało się połączyć z STS.": ("Could not connect to STS.", "Не вдалося з'єднатися з STS."),
+    "Tych typów nie ma teraz w ofercie STS: {}.": ("These picks are not in the STS offer right now: {}.", "Цих подій зараз немає в пропозиції STS: {}."),
     "Żądanie z obcej strony.": ("Request from a foreign page.", "Запит з чужої сторінки."),
     "Kursy są starsze niż 12 godzin albo ich brak. Kliknij „Odśwież dane”.": (
         "The odds are older than 12 hours or missing. Click “Refresh data”.", "Коефіцієнти старші за 12 годин або їх немає. Натисніть «Оновити дані»."),
