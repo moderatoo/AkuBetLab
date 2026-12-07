@@ -4,9 +4,11 @@
 
 ## English
 
-A tool for analysing matches and building AKO (accumulator) slips on STS webside that runs on your own computer. It never places bets by itself and gives no edge over the bookmaker, but it fills in the online slip on the betting site for you - you only have to confirm it.
+A companion app for [STS](https://www.sts.pl), the Polish licensed bookmaker: it analyses football matches and builds AKO (accumulator) slips to play at STS, and it runs on your own computer. It never places bets by itself and gives no edge over the bookmaker, but it fills in the online slip on the STS website for you: you only have to confirm it.
 
-AkuBetLab is a private hobby project, not a service or advice. It is a just-for-fun helper for building accumulator slips at STS (only there for now): it collects odds, compares them with other sources and shows how different ways of playing would turn out. It:
+**The name:** *Aku* is short for *akumulator* (AKO), the Polish word for an accumulator bet; *Bet* is the wager; *Lab* is the workshop where picks are tested before you play them.
+
+AkuBetLab is a private hobby project, not a service or advice. It is a just-for-fun helper for building accumulator slips at STS (only there for now): it reads the STS offer and odds, compares them with other sources and shows how different ways of playing would turn out. It:
 
 - works out the chance of each pick from odds without the bookmaker's margin,
 - checks whether other sources (ProSoccer, player slips from STS Inspirations, average market odds, Zulubet) agree or object,
@@ -30,9 +32,11 @@ Download: [Releases](../../releases) (packages are not digitally signed, see [IN
 
 ## Polski
 
-Narzędzie do analizy meczów i układania kuponów AKO do zagrania na STS, działające na Twoim komputerze. Samo nie stawia zakładów i nie daje przewagi nad bukmacherem, ale wypełni za Ciebie kupon online na stronie zakładów - Ty musisz go tylko zatwierdzić.
+Pomocnik do gry w [STS](https://www.sts.pl), polskim legalnym bukmacherze: analizuje mecze piłkarskie i układa kupony AKO do zagrania w STS, a działa na Twoim komputerze. Sam nie stawia zakładów i nie daje przewagi nad bukmacherem, ale wypełni za Ciebie kupon online na stronie STS: Ty musisz go tylko zatwierdzić.
 
-AkuBetLab to prywatny projekt hobbystyczny, a nie usługa ani porada. Pomaga dla zabawy typować kupony AKO w STS (na razie tylko tam): zbiera kursy, porównuje je z innymi źródłami i pokazuje, jak wyszłyby różne sposoby gry. Program:
+**Skąd nazwa:** *Aku* to akumulator, czyli kupon AKO; *Bet* to zakład; *Lab* to pracownia, w której typy są sprawdzane, zanim je zagrasz.
+
+AkuBetLab to prywatny projekt hobbystyczny, a nie usługa ani porada. Pomaga dla zabawy typować kupony AKO w STS (na razie tylko tam): czyta ofertę i kursy STS, porównuje je z innymi źródłami i pokazuje, jak wyszłyby różne sposoby gry. Program:
 
 - liczy szansę każdego typu z kursów bez marży bukmachera,
 - sprawdza, czy inne źródła (ProSoccer, kupony graczy z Inspiracji STS, średnie kursy rynku, Zulubet) się zgadzają albo sprzeciwiają,
@@ -52,12 +56,9 @@ Bukmacher wlicza marżę, a od wygranej jest podatek, więc na dłuższą metę 
 
 **Graj odpowiedzialnie.** Nie używaj programu do zarabiania na hazardzie ani do odrabiania strat. Hazard jest tylko dla pełnoletnich (18+) i uzależnia. Stawiaj tylko kwoty, których utrata Ci nie zaszkodzi, i ustal limit z góry. Jeśli gra przestaje być zabawą, przerwij ją i poproś o pomoc. Telefon zaufania dla osób uzależnionych behawioralnie i ich bliskich: 801 889 880, codziennie 17:00–22:00.
 
-Pobieranie: [Releases](../../releases). Licencja: MIT.
+Pobieranie: [Releases](../../releases) (paczki bez podpisu cyfrowego, zobacz [INSTALACJA.md](INSTALACJA.md)). Licencja: MIT. Program jest niezależny i niezwiązany ze STS.
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-moderato-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/moderato)
-
-**Paczki bez podpisu cyfrowego.** Instalacja na Windows, Macu i Linuksie: [INSTALACJA.md](INSTALACJA.md).
-Program jest niezależny, niezwiązany ze STS. Zakłady są dla pełnoletnich i mogą uzależniać.
 
 Założenia i wyniki: [PLAN.md](PLAN.md), kolejka prac: [BACKLOG.md](BACKLOG.md),
 opis dla LLM: [CLAUDE.md](CLAUDE.md).
