@@ -37,13 +37,15 @@ jobs:
       - run: python sprawdz_paczke.py "${{ matrix.plik }}"
       - name: pakuj
         run: |
+          # ponytail: numer wersji tylko w nazwie archiwum; AkuBetLab.exe i folder bez numeru, zeby skroty dzialaly po aktualizacji
+          WER="${GITHUB_REF_NAME#v}"; [ "$GITHUB_REF_TYPE" = tag ] || WER=dev
           mkdir paczka wynik
           if [ "$RUNNER_OS" = Windows ]; then cp -r "dist/AkuBetLab" paczka/; else mkdir "paczka/AkuBetLab"; cp "dist/AkuBetLab" "paczka/AkuBetLab/"; fi
           cp INSTALACJA.md LICENSE "paczka/AkuBetLab/"
           if [ "$RUNNER_OS" = Windows ]; then
-            python -c "import shutil; shutil.make_archive('wynik/AkuBetLab-${{ matrix.nazwa }}', 'zip', 'paczka')"
+            python -c "import shutil; shutil.make_archive('wynik/AkuBetLab-$WER-${{ matrix.nazwa }}', 'zip', 'paczka')"
           else
-            tar czf "wynik/AkuBetLab-${{ matrix.nazwa }}.tar.gz" -C paczka "AkuBetLab"
+            tar czf "wynik/AkuBetLab-$WER-${{ matrix.nazwa }}.tar.gz" -C paczka "AkuBetLab"
           fi
       - uses: actions/upload-artifact@v4
         with: { name: "${{ matrix.nazwa }}", path: wynik }
@@ -58,7 +60,7 @@ jobs:
         with: { path: wynik, merge-multiple: true }
       - run: sha256sum * > SHA256SUMS.txt
         working-directory: wynik
-      - run: gh release create "$GITHUB_REF_NAME" wynik/* --draft --prerelease --title "AkuBetLab $GITHUB_REF_NAME" --notes "Wersja rozwojowa, bez podpisu cyfrowego. Przeczytaj INSTALACJA.md."
+      - run: gh release create "$GITHUB_REF_NAME" wynik/* --draft --title "AkuBetLab $GITHUB_REF_NAME" --notes "Bez podpisu cyfrowego. Przeczytaj INSTALACJA.md."
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

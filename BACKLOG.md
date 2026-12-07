@@ -18,6 +18,11 @@ Kolejność = priorytet. Ukończone rzeczy przenosimy do „Zrobione” z datą.
 
 ## Zrobione
 
+### 1.0.1
+
+- 2026-12-08: nazwa paczki zawiera numer wersji (np. `AkuBetLab-1.0.1-Windows.zip`); program w środku nadal nazywa się `AkuBetLab.exe`.
+- 2026-12-08: README po angielsku i po polsku: pomocnik do gry w STS, skąd nazwa AkuBetLab, zrzuty ekranu.
+
 ### 1.0.0
 
 - 2026-12-08: paczka Windows sprawdzona; wydanie 1.0.0 i publiczne repo.

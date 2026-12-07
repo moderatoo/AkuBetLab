@@ -1,6 +1,6 @@
 # Instalacja AkuBetLab
 
-**To wersja rozwojowa.** Program nie ma jeszcze podpisu cyfrowego (certyfikatu), bo jest płatny. Dlatego Windows i Mac ostrzegą przy pierwszym uruchomieniu.
+**Brak podpisu cyfrowego.** Program nie ma podpisu cyfrowego (certyfikatu), bo jest płatny. Dlatego Windows i Mac ostrzegą przy pierwszym uruchomieniu.
 Ostrzeżenie mówi tylko, że system nie zna autora. Nie potwierdza ani nie wyklucza, że plik jest bezpieczny, więc:
 
 - pobieraj program wyłącznie z zakładki **Releases** tego projektu,
@@ -9,15 +9,17 @@ Ostrzeżenie mówi tylko, że system nie zna autora. Nie potwierdza ani nie wykl
 
 | System | Plik | Stan |
 |---|---|---|
-| Windows 10 i 11 (64-bit) | `AkuBetLab-Windows.zip` | główny system, tu program powstaje |
-| Mac z procesorem Apple (M1 i nowsze) | `AkuBetLab-Mac-Apple-Silicon.tar.gz` | eksperymentalny, bez automatu pobierania |
-| Linux (64-bit, z pulpitem) | `AkuBetLab-Linux-x64.tar.gz` | eksperymentalny, bez automatu pobierania |
+| Windows 10 i 11 (64-bit) | `AkuBetLab-X.Y.Z-Windows.zip` | główny system, tu program powstaje |
+| Mac z procesorem Apple (M1 i nowsze) | `AkuBetLab-X.Y.Z-Mac-Apple-Silicon.tar.gz` | eksperymentalny, bez automatu pobierania |
+| Linux (64-bit, z pulpitem) | `AkuBetLab-X.Y.Z-Linux-x64.tar.gz` | eksperymentalny, bez automatu pobierania |
+
+X.Y.Z w nazwie pliku to numer wersji, np. `AkuBetLab-1.0.1-Windows.zip`.
 
 Na Macu z procesorem Intel gotowej paczki nie ma. Zostaje uruchomienie z kodu.
 
 ## Windows
 
-1. Pobierz `AkuBetLab-Windows.zip`.
+1. Pobierz `AkuBetLab-X.Y.Z-Windows.zip`.
 2. Kliknij plik prawym przyciskiem, wybierz **Wyodrębnij wszystkie** i wskaż stały folder, np. `Dokumenty`. Nie uruchamiaj programu z wnętrza ZIP-a.
 3. Otwórz folder `AkuBetLab` i kliknij dwa razy **AkuBetLab**.
 4. Gdy pojawi się „System Windows ochronił ten komputer”, kliknij **Więcej informacji**, a potem **Uruchom mimo to**.
@@ -32,7 +34,7 @@ Kłopoty:
 
 ## Mac
 
-1. Pobierz `AkuBetLab-Mac-Apple-Silicon.tar.gz` i kliknij go dwa razy, żeby go rozpakować.
+1. Pobierz `AkuBetLab-X.Y.Z-Mac-Apple-Silicon.tar.gz` i kliknij go dwa razy, żeby go rozpakować.
 2. Kliknij dwa razy **AkuBetLab** w rozpakowanym folderze. Mac odmówi, bo nie zna autora. Zamknij komunikat i nie przenoś pliku do kosza.
 3. Otwórz **Ustawienia systemowe → Prywatność i ochrona**, zjedź na dół i przy „AkuBetLab” kliknij **Otwórz mimo to**. Potwierdź hasłem.
 4. Otworzy się okno Terminala, a po chwili strona programu. Terminal zostaw otwarty.
@@ -41,7 +43,7 @@ Przy zapisie klucza AI Mac może zapytać o dostęp do pęku kluczy. Tam klucz j
 
 ## Linux
 
-1. Pobierz `AkuBetLab-Linux-x64.tar.gz` i rozpakuj.
+1. Pobierz `AkuBetLab-X.Y.Z-Linux-x64.tar.gz` i rozpakuj.
 2. Otwórz terminal w folderze `AkuBetLab` i wpisz `./"AkuBetLab"`. Linux nie wymaga podpisu, więc ostrzeżenia nie będzie.
 3. Gdy zobaczysz „Permission denied”, wpisz najpierw `chmod +x "AkuBetLab"`.
 4. Jeśli strona nie otworzy się sama, wejdź na <http://127.0.0.1:8765>.
@@ -58,9 +60,9 @@ Czat AI potrzebuje magazynu haseł (GNOME Keyring albo KWallet). Reszta programu
 
 Obok paczek leży `SHA256SUMS.txt`. Suma Twojego pliku powinna być identyczna:
 
-- Windows (PowerShell): `Get-FileHash AkuBetLab-Windows.zip`
-- Mac: `shasum -a 256 AkuBetLab-Mac-Apple-Silicon.tar.gz`
-- Linux: `sha256sum AkuBetLab-Linux-x64.tar.gz`
+- Windows (PowerShell): `Get-FileHash AkuBetLab-X.Y.Z-Windows.zip`
+- Mac: `shasum -a 256 AkuBetLab-X.Y.Z-Mac-Apple-Silicon.tar.gz`
+- Linux: `sha256sum AkuBetLab-X.Y.Z-Linux-x64.tar.gz`
 
 To sprawdza, czy plik pobrał się bez zmian. Podpisu cyfrowego nie zastępuje.
 
