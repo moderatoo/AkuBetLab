@@ -1,0 +1,706 @@
+{
+  "lang": "Language",
+  "version": "version {{v}}",
+  "changelog": "Changelog",
+  "showSlip": "Show slip ({{n}})",
+  "theme": {
+    "light": "Light theme",
+    "dark": "Dark theme"
+  },
+  "tab": {
+    "kursy": "Odds",
+    "ako": "Accas",
+    "strefa": "Zone",
+    "kupony": "Slips",
+    "symulator": "Simulator",
+    "statystyki": "Statistics",
+    "automaty": "Automation",
+    "pomoc": "Help"
+  },
+  "status": {
+    "none": "No odds yet",
+    "min": "{{n}} min",
+    "h": "{{n}} h",
+    "line": "Matches: {{n}}, odds from {{age}} ago",
+    "stale": ", too old"
+  },
+  "act": {
+    "view": "Opened the {{tab}} tab",
+    "viewFiltered": "Opened the {{tab}} tab with new filters",
+    "slip_one": "Yellow slip built, {{count}} pick",
+    "slip_other": "Yellow slip built, {{count}} picks",
+    "slipCleared": "Yellow slip cleared",
+    "slipChanged": "AI changed your yellow slip",
+    "undo": "Undo",
+    "offline": "Slip {{id}} saved offline",
+    "refresh": "Data download started, it will take a few minutes",
+    "settled_one": "Slips settled, {{count}} still open",
+    "settled_other": "Slips settled, {{count}} still open",
+    "failed": "Failed: {{msg}}"
+  },
+  "err": {
+    "offline": "The program is not responding. Restart “AkuBetLab”.",
+    "input": "Check the values you entered. The minimum stake is PLN 2."
+  },
+  "fmt": {
+    "chance": "1 in {{n}}"
+  },
+  "market": {
+    "Mecz": "Match result",
+    "Podwójna szansa": "Double chance",
+    "Liczba goli": "Total goals",
+    "Obie drużyny - strzelą gola": "Both teams to score",
+    "1. drużyna - strzeli gola": "Home team to score",
+    "2. drużyna - strzeli gola": "Away team to score",
+    "1. drużyna - liczba goli": "Home team total goals",
+    "2. drużyna - liczba goli": "Away team total goals"
+  },
+  "pick": {
+    "tak": "yes",
+    "nie": "no"
+  },
+  "style": {
+    "rozsadny": "sensible",
+    "odwazny": "bold",
+    "tasiemiec": "long shot",
+    "wlasny": "own",
+    "rozsadny bez zrodel": "sensible without sources",
+    "odwazny bez zrodel": "bold without sources",
+    "tasiemiec bez zrodel": "long shot without sources",
+    "popularne w strefie": "popular in the Zone",
+    "razem": "online and offline together",
+    "online": "online slips",
+    "offline": "offline slips"
+  },
+  "none": "none",
+  "league": {
+    "SC0": "Scotland",
+    "B1": "Belgium",
+    "P1": "Portugal",
+    "T1": "Turkey",
+    "G1": "Greece"
+  },
+  "refresh": {
+    "button": "Refresh data",
+    "running": "Downloading data, step {{n}} of {{of}}",
+    "done": "Data refreshed",
+    "partial": "Data refreshed, but these failed: {{list}}"
+  },
+  "age": {
+    "unknown": "It is not known when these odds were taken.",
+    "now": "just now",
+    "min": "{{m}} min ago",
+    "hmin": "{{h}} h {{m}} min ago",
+    "fresh": "Odds are current",
+    "maybe": "The odds may have changed",
+    "old": "The odds are too old",
+    "from": "Taken from STS: {{when}}, {{ago}}.",
+    "recheck": "On the yellow slip the program will check it again."
+  },
+  "history": {
+    "title": "How the odds changed",
+    "earlier": "Earlier changes: {{n}}"
+  },
+  "slip": {
+    "addLabel": "Add to slip: {{name}}, {{leg}}, odds {{odds}}",
+    "removeLabel": "Remove from slip: {{name}}, {{leg}}, odds {{odds}}"
+  },
+  "addTop": {
+    "button": "Add the first",
+    "label": "How many picks to add from the list",
+    "suffix": "from the list"
+  },
+  "odds": {
+    "title": "Interesting odds",
+    "hint": "Tick picks to put them on the yellow slip. Value shows how much STS pays above (+) or below (−) the fair odds. A plus can only appear where we have market odds to compare with.",
+    "loading": "Calculating chances for all odds…",
+    "empty": "No upcoming matches. Click “Refresh data” at the top of the page.",
+    "new": "new",
+    "same": "unchanged",
+    "from": "from {{odds}}",
+    "byMarket": "by market",
+    "by": "by {{src}}"
+  },
+  "list": {
+    "shown": "Showing {{n}} of {{of}}",
+    "reset": "Reset filters",
+    "none": "Nothing matches the filters.",
+    "more": "Show more"
+  },
+  "col": {
+    "pick": "Select",
+    "match": "Match",
+    "bet": "Pick",
+    "chance": "Chance",
+    "value": "Value",
+    "change": "Change",
+    "odds": "Odds"
+  },
+  "filter": {
+    "text": "team or league",
+    "league": "League",
+    "allLeagues": "all leagues",
+    "market": "Market",
+    "allMarkets": "all markets",
+    "minChance": "Minimum chance in percent",
+    "minProsoccer": "Minimum ProSoccer chance in percent",
+    "minValue": "Minimum value in percent",
+    "fromPct": "min %",
+    "oddsFrom": "Odds from",
+    "oddsTo": "Odds to",
+    "from": "from",
+    "to": "to"
+  },
+  "coupons": {
+    "balanceLine": "settled {{done}} of {{all}}, won {{won}}, balance",
+    "scoreHint": "Enter the score after 90 minutes, e.g. 2:1",
+    "scorePlaceholder": "e.g. 2:1",
+    "scoreLabel": "Score after 90 minutes: {{name}}",
+    "saveScore": "Save score",
+    "void": "Match did not take place",
+    "unvoidLabel": "Undo: did not take place",
+    "unvoided": "Undone, the match is waiting for a result again",
+    "voided": "{{name}}: odds {{odds}} on all slips",
+    "delete": "Delete slip",
+    "deleteAsk": "Delete slip {{id}} from history and balance? This cannot be undone.",
+    "deleted": "Slip {{id}} deleted",
+    "deleteYes": "Delete",
+    "keep": "Keep",
+    "title": "Slip {{id}}",
+    "state": {
+      "open": "open",
+      "won": "won",
+      "lost": "lost"
+    },
+    "states": {
+      "all": "All",
+      "open": "Open",
+      "won": "Won",
+      "lost": "Lost"
+    },
+    "placed": "placed {{when}}",
+    "picks": "Picks: {{n}}, odds {{odds}}",
+    "hits": "{{n}} of {{of}} played picks won",
+    "chance": "chance {{chance}}",
+    "to": "to win",
+    "leg": {
+      "void": "did not take place",
+      "waiting": "waiting for result",
+      "hit": "won",
+      "miss": "lost",
+      "voidNote": "did not take place, counted at odds {{odds}}",
+      "score": "score {{score}}"
+    },
+    "openSts": "Open in STS",
+    "sorts": {
+      "ts": "date placed",
+      "end": "last match",
+      "stake": "stake",
+      "win": "possible win",
+      "odds": "odds",
+      "p": "chance",
+      "picks": "number of picks"
+    },
+    "sum": {
+      "count": "Slips on the list",
+      "staked": "Staked",
+      "open": "Open",
+      "toWin": "possible win",
+      "won": "Won",
+      "paid": "Returned",
+      "balance": "Balance of settled"
+    },
+    "of": "{{n}} of {{of}}",
+    "stateLabel": "Slip status",
+    "modeLabel": "Online or offline",
+    "bothModes": "online and offline",
+    "styleLabel": "Slip type",
+    "allStyles": "all types",
+    "searchLabel": "Team or slip number",
+    "search": "team or number",
+    "sort": "Sort",
+    "sortBy": "Sort by",
+    "desc": "descending",
+    "asc": "ascending",
+    "none": "No slip matches the filters.",
+    "allSettled": "All slips settled",
+    "hint": "Online slips are the ones you place yourself at STS. Offline slips exist only on paper. “Refresh data” also downloads results and settles slips.",
+    "loading": "Loading slips…",
+    "empty": "There are no slips yet. Pick a suggestion in the Accas tab and click “Play offline” or “Play online”.",
+    "settle": "Settle slips"
+  },
+  "auto": {
+    "on": "On",
+    "off": "Off",
+    "next": "Next run",
+    "nextOff": "none, automation is off",
+    "nextNone": "none, no automation set up",
+    "running": "Downloading data right now.",
+    "never": "Automation has not downloaded data on this computer yet.",
+    "last": "Last run",
+    "interrupted": "stopped before the end",
+    "failed": "failed: {{list}}",
+    "ok": "no errors",
+    "saved": "Settings saved",
+    "created": "Automation created and switched on",
+    "removed": "Automation removed from Windows",
+    "hint": "What the program does on its own, without clicking. It never places a real bet at STS.",
+    "loading": "Checking the schedule…",
+    "collect": "Data download",
+    "windowsOnly": "Automation currently works only on Windows. Here, click “Refresh data” at the top of the page. It downloads everything, including Zone slips.",
+    "missing": "There is no automation on this computer. Once created, Windows will download odds, results, predictions and Zone slips every day, even when this program is closed. You can set the hours right after.",
+    "creating": "Creating…",
+    "create": "Create automation",
+    "collectInfo": "This automation downloads odds, results, predictions and Zone slips. Windows Task Scheduler runs it (task “akubetlab”), so it works even when this program is closed.",
+    "daily": "Every day at",
+    "hour": "Time {{n}}",
+    "removeHour": "Remove time {{time}}",
+    "addHour": "Add time",
+    "hoursInfo": "At most 6 times a day. You must be signed in to Windows. If the computer is off at that time, data is downloaded once it is switched on. The times apply only to this computer.",
+    "strefa": "New Zone slips each time",
+    "strefaHint": "From 0 to 100, 0 switches it off. Each slip takes 3 seconds so STS does not block us.",
+    "remove": "Remove automation from Windows",
+    "removeAsk": "Remove the automation? Collected data and slips stay, and you can create it again.",
+    "simInfo": "After every data download, including the “Refresh data” button, it plays on paper and settles slips.",
+    "coupons": "Slips per strategy per day",
+    "couponsHint": "From 1 to 5. Each extra slip uses other matches, so weaker picks.",
+    "stake": "Stake per slip in PLN",
+    "stakeHint": "From PLN 2. Applies only to new slips.",
+    "strategies": "Strategies that play",
+    "strategyOff": "A switched-off strategy keeps its slips and results.",
+    "saving": "Saving…",
+    "save": "Save settings",
+    "revert": "Discard changes",
+    "unsaved": "You have unsaved changes."
+  },
+  "sim": {
+    "chartLabel": "{{name}}: balance {{balance}}, expected {{expected}}, slips {{n}}",
+    "point": "Slip {{n}}, {{day}}: balance {{balance}}, expected {{expected}}",
+    "waiting": "Waiting for the first results.",
+    "settled": "Slips settled",
+    "won": "Slips won",
+    "legs": "Picks won",
+    "ofLegs": "of {{n}}",
+    "expected": "expected {{x}}",
+    "legendBalance": "balance in PLN",
+    "legendExpected": "expected balance from the calculated chances",
+    "hint": "After each data download every strategy plays on paper, only with matches from the next 24 hours. Set the number of slips and the stake in the Automation tab. The “Picks won” row tells you about pick quality fastest, because a single win can change the whole balance.",
+    "loading": "Calculating strategy results…",
+    "empty": "There are no simulator slips yet. Check in the Automation tab that it is on, and click “Refresh data”. If fewer than 4 matching matches start within 24 hours, the strategy does not play that day.",
+    "coupons": "Simulator slips"
+  },
+  "src": {
+    "ProSoccer": "ProSoccer",
+    "Zulubet": "Zulubet",
+    "Statarea": "Statarea",
+    "Strefa": "Zone",
+    "cena": "value",
+    "bez poparcia": "no support",
+    "ze sprzeciwem": "with objection",
+    "wszystkie": "all",
+    "rynek": "market"
+  },
+  "stats": {
+    "openFor": "{{n}} for {{stake}}",
+    "mode": {
+      "online": "Online",
+      "offline": "Offline",
+      "symulator": "Simulator"
+    },
+    "kind": {
+      "recznie": "picked by hand",
+      "propozycja": "from Acca suggestions",
+      "automat": "automatic"
+    },
+    "realTotal": "Online total",
+    "paperTotal": "Paper total",
+    "col": {
+      "coupons": "Slips",
+      "played": "Played",
+      "staked": "Staked",
+      "open": "Open",
+      "won": "Won",
+      "expected": "Expected",
+      "paid": "Returned",
+      "balance": "Balance",
+      "return": "Return",
+      "source": "Source",
+      "matches": "Matches",
+      "agree": "Agrees with odds",
+      "sourceHits": "Source right",
+      "oddsHit": "Odds right",
+      "support": "Support",
+      "picks": "Picks",
+      "share": "Share",
+      "market": "Market"
+    },
+    "openWin": "Open slips can still return at most {{win}}. Lost by one pick: {{near}}.",
+    "hint": "With few results the percentages mean little. Draw conclusions only after at least 100 settled picks.",
+    "loading": "Calculating statistics…",
+    "money": "Slips and money",
+    "moneyHint": "Online is real money. Offline and the simulator show what would have happened on paper. Balance and return count only settled slips, after tax.",
+    "noCoupons": "There are no slips yet.",
+    "chart": "Balance over time",
+    "chartHint": "After each settled slip, after tax. The dashed line shows the average you would expect from the calculated chances.",
+    "which": "Which slips",
+    "show": {
+      "razem": "Together",
+      "online": "Online",
+      "offline": "Offline"
+    },
+    "sources": "Source accuracy",
+    "sourcesHint": "We compare who a source sees as the favourite (1, X or 2) with the favourite by STS odds, on the same matches. A source adds something only when it is right more often than the odds.",
+    "votes": "Our picks and source support",
+    "votesHint": "Picks from all slips, each counted once. One pick can be supported by several sources.",
+    "markets": "Our picks by market",
+    "marketsHint": "“Expected” is the average chance calculated from the odds. Won should be close to it.",
+    "data": "Collected data",
+    "since": "Since {{date}}.",
+    "collected": {
+      "runs": "Odds downloads",
+      "matches": "Matches",
+      "odds": "STS odds",
+      "market": "Market odds records",
+      "scores": "Matches with a result",
+      "prosoccer": "ProSoccer predictions",
+      "zulubet": "Zulubet predictions",
+      "statarea": "Statarea predictions",
+      "strefa": "Zone slips",
+      "strefa_legs": "Picks from those slips",
+      "mb": "Database size in MB"
+    }
+  },
+  "strefa": {
+    "title": "Inspiration Zone",
+    "hint": "Tick picks to put them on the yellow slip. What other players repeat shows popularity, not accuracy.",
+    "minOdds": "Slips with odds from",
+    "total": "in database: {{n}}",
+    "showAll": "Also show picks that cannot be added",
+    "empty": "No slips with upcoming matches. Automation downloads them (Automation tab); on Mac and Linux use the “Refresh data” button.",
+    "count": "Slips",
+    "minCount": "Minimum slips"
+  },
+  "ako": {
+    "title": "Acca suggestions",
+    "hint": "A pick gets on the list with a chance of at least {{p}} and odds of at least {{odds}}, backed by at least two sources with none against. Zulubet can only reject a pick and publishes predictions only around match day. We do not check news or line-ups yet.",
+    "loading": "Collecting source votes…",
+    "empty": "Too few picks with source agreement, probably because player slips are missing. Automation downloads them (Automation tab); on Mac and Linux use the “Refresh data” button.",
+    "fromOdds": "from odds {{p}}",
+    "strefa": "Zone slips: {{n}}",
+    "value": "STS pays more than the market",
+    "only": "{{src}} gives only {{p}}",
+    "strefaAgainst": "Zone players more often bet the opposite",
+    "rejected": "Rejected because a source objected: {{n}}",
+    "style": {
+      "rozsadny": "Sensible",
+      "odwazny": "Bold",
+      "tasiemiec": "Long shot"
+    },
+    "about": {
+      "rozsadny": "The safest picks, the shortest slip.",
+      "odwazny": "The same list, a few picks further.",
+      "tasiemiec": "Everything the sources agree on."
+    },
+    "allRemoved": "All picks removed.",
+    "win": "win",
+    "avg": "On average {{avg}} comes back.",
+    "restore": "Restore removed ({{n}})",
+    "removeLabel": "Remove from suggestion: {{name}}"
+  },
+  "ticket": {
+    "title": "Your slip",
+    "clear": "Clear",
+    "empty": "Tick picks in the Odds or Zone tab to build your own slip. Ready suggestions can be played straight from the Accas tab.",
+    "remove": "Remove {{name}}",
+    "checkFailed": "Could not check the odds at STS.",
+    "oddsFrom": "Odds from",
+    "every": "checking every {{s}} s",
+    "checking": "Checking odds…",
+    "checkNow": "Check now",
+    "picks": "Picks",
+    "odds": "Total odds",
+    "avg": "Average return",
+    "win": "Win after tax"
+  },
+  "play": {
+    "gone": "odds unavailable",
+    "changed": "The odds have changed",
+    "more": " and {{n}} more",
+    "notSaved": "The slip is not saved yet. Check the new odds and click again.",
+    "partial": "Could not check all odds at STS. Saving the last known ones.",
+    "savedOnline": "Slip {{id}} saved. Now place it at STS.",
+    "saved": "Saved in the Slips tab",
+    "online": "Play online",
+    "offline": "Play offline",
+    "stake": "Stake in PLN"
+  },
+  "chat": {
+    "idea1": "What is interesting to play today?",
+    "idea2": "Build me a sensible PLN 2 slip for the next 24 hours and explain the choice.",
+    "idea3": "How are my slips doing and what most often breaks them?",
+    "idea4": "Show matches with the highest chance and odds from 1.40.",
+    "modelSaved": "Model saved",
+    "model": "Model",
+    "saveModel": "Save model",
+    "models": "Available: {{n}}. Clear the field to see the list.",
+    "needsTools": "The model must support tools.",
+    "stronger": "A stronger model answers better but costs more.",
+    "loadingModels": "Loading the model list…",
+    "connection": "AI connection",
+    "connectionInfo": "Choose a company and paste its API key, or connect a model running on your computer. You can save several connections; the chat always uses one. You pay for a company's answers according to its price list, so set a monthly spending limit on its website.",
+    "provider": "Company",
+    "saved": "saved",
+    "inUse": "The chat uses this connection",
+    "nowUsing": "The chat now uses: {{name}}",
+    "use": "Use this connection",
+    "removed": "Connection removed",
+    "removeConn": "Remove connection",
+    "removeKey": "Remove key",
+    "connOk": "The connection works and is saved",
+    "keyOk": "The key works and is saved",
+    "url": "Address of the model program",
+    "urlInfo": "Ollama: http://localhost:11434, LM Studio: http://localhost:1234. Another computer at home: its IP address, e.g. http://192.168.1.20:1234. Internet addresses are blocked.",
+    "keyLocal": "Key (usually empty)",
+    "keyNew": "New API key (replaces the saved one)",
+    "key": "API key",
+    "checking": "Checking…",
+    "checkSave": "Check and save",
+    "whereKey": "Where to get a key",
+    "newTab": "(new tab)",
+    "localInfo": "The conversation and data never leave for the internet and cost nothing. Answers are slower and weaker than from large paid models, so check the numbers on the page.",
+    "keyInfo": "The operating system protects the key and only this account on this computer knows it. It never goes into the database, OneDrive or the repository.",
+    "tokens": "{{model}}, tokens: {{inp}} read, {{out}} written",
+    "title": "AI chat",
+    "new": "New conversation",
+    "settings": "AI settings",
+    "close": "Close chat",
+    "connecting": "Checking the connection…",
+    "intro": "Ask about matches, slips and statistics, or ask for a filter, a slip or a data refresh. I do not know news from the internet and I can be wrong. You always place the bet at STS yourself.",
+    "you": "You:",
+    "thinking": "Checking the data and writing an answer.",
+    "slowLocal": "A local model may need a few minutes.",
+    "slow": "This may take a minute.",
+    "message": "Your message",
+    "placeholder": "Write a message. Enter sends.",
+    "send": "Send",
+    "writing": "typing…",
+    "unread": "new answer"
+  },
+  "help": {
+    "hint": "How AkuBetLab works, where its data comes from and what changed recently.",
+    "toc": "Contents",
+    "version": "Version {{v}}",
+    "changesPl": "The changelog is kept in Polish.",
+    "titles": {
+      "start": "Getting started",
+      "uruchamianie": "Launching and settings",
+      "czat": "AI chat",
+      "zakladki": "Tabs",
+      "droga": "How data flows",
+      "zrodla": "Sources",
+      "typy": "How picks are chosen",
+      "slowa": "What the numbers mean",
+      "pliki": "Files and problems",
+      "zmiany": "Changelog"
+    },
+    "start": [
+      "Check the age of the odds at the top. After 12 hours they are too old, so click “Refresh data”. Hover over a single price to see its age.",
+      "The program checks the odds on the yellow slip at STS every 30 seconds and once more when you click “Play”. If any change, it shows you first.",
+      "Take a suggestion from the Accas tab or tick your own picks in Odds or Zone.",
+      "Set the stake and choose “Play offline” if you only want to test an idea.",
+      "“Play online” saves the slip and shows links to the matches. You place the bet at STS yourself.",
+      "Results arrive with the next data download and slips settle on their own."
+    ],
+    "run": [
+      "Double-click “AkuBetLab” in the program folder. The first launch can take longer.",
+      "The page opens by itself. Leave the black window open, because closing it stops the program.",
+      "In the Automation tab create the automation and set the times. Data will download even when the program is closed.",
+      "Click “AI chat” in the bottom right corner and paste the API key of the company you choose if you want to talk to an AI. The rest of the program works without it.",
+      "Change the language with the switch in the page header. The AI chat answers in the chosen language."
+    ],
+    "chat": {
+      "intro": "Open and close the window with the button in the bottom right corner, on every tab. On a computer you can move it by dragging the top bar. The AI sees the open tab, its filters and the yellow slip. You can ask, for example:",
+      "examples": [
+        "“Show Bundesliga matches with a chance from 65%”. It sets the filters in the Odds tab.",
+        "“Build a slip of 5 picks for PLN 2” or “drop Bologna from the slip”. It changes the yellow slip, and you can undo the change.",
+        "“Save it offline”. The slip goes into the paper history.",
+        "“Show only lost slips”, “refresh data”, “settle slips”."
+      ],
+      "local": "Instead of a paid company you can connect a model on your own computer: choose “Local model” in the chat settings. You need Ollama or LM Studio and a model that supports tools. Set the context in that program to at least 16 thousand tokens, otherwise the model loses part of the data.",
+      "limits": "The AI does not play online, does not delete slips and does not change automation or keys."
+    },
+    "tabs": [
+      [
+        "Odds",
+        "All picks from upcoming matches. Filter, sort and tick them onto the yellow slip."
+      ],
+      [
+        "Accas",
+        "Ready suggestions: sensible (up to 8 picks), bold (up to 12) and long shot (up to 30). You can remove a pick and change the stake."
+      ],
+      [
+        "Zone",
+        "Picks that repeat on other STS players' slips."
+      ],
+      [
+        "Slips",
+        "Your history, online and offline separately, with a balance."
+      ],
+      [
+        "Simulator",
+        "Slips the program plays on paper by itself to compare strategies."
+      ],
+      [
+        "Statistics",
+        "Money and hits by slip type, balance over time, source accuracy and the amount of collected data."
+      ],
+      [
+        "Automation",
+        "Data download times and simulator settings."
+      ]
+    ],
+    "flow": [
+      [
+        "Start",
+        "Windows Task Scheduler starts the download at the times from the Automation tab. “Refresh data” does the same, but without new Zone slips."
+      ],
+      [
+        "Download",
+        "The program asks the sources from the table below one by one. If one fails, the rest continue."
+      ],
+      [
+        "Matching",
+        "The same match has a different name everywhere, so the program matches it by teams and kick-off time. It skips uncertain pairs."
+      ],
+      [
+        "Rating",
+        "Every pick gets a chance from the odds and votes from the sources."
+      ],
+      [
+        "Slips",
+        "The best picks make the Acca suggestions and the simulator slips."
+      ],
+      [
+        "Settlement",
+        "Results after 90 minutes close the slips. One lost pick loses the whole slip."
+      ]
+    ],
+    "sources": {
+      "head": [
+        "Where",
+        "What we take",
+        "What it affects"
+      ],
+      "rows": [
+        [
+          "STS",
+          "matches, odds, popular picks",
+          "The price on the slip. When there are no market odds, also the chance."
+        ],
+        [
+          "STS Inspiration Zone",
+          "player slips, without personal data",
+          "A vote for when a pick is on at least 2 slips. A vote against when the opposite pick is played more often."
+        ],
+        [
+          "football-data.co.uk",
+          "average odds from many bookmakers",
+          "The chance for match result, double chance and 2.5 goals. A “value” vote when STS pays more than the market implies."
+        ],
+        [
+          "ProSoccer",
+          "predictions in percent and match results",
+          "A vote for or against. Results settle slips."
+        ],
+        [
+          "Zulubet",
+          "match result predictions",
+          "Only a vote against."
+        ],
+        [
+          "Statarea",
+          "predictions in percent and match results",
+          "Predictions are on trial for now, without affecting picks. Results settle matches ProSoccer does not cover."
+        ]
+      ],
+      "note": "The program does not log in to your STS account. The AI works only in the chat and does not affect chances or suggestions. When you ask it, you send the chosen company the conversation and the data needed for the answer, including your slips."
+    },
+    "picks": {
+      "intro": "A pick gets into the Acca suggestions when it meets all conditions:",
+      "rules": [
+        "a chance of at least 60% and odds of at least 1.30,",
+        "at least 2 votes for from: ProSoccer, Zone, value,",
+        "no vote against,",
+        "only one pick per match and never “12”, meaning “no draw”."
+      ],
+      "outro": "The “without sources” strategies in the simulator ignore votes and simply take the most likely picks. This shows whether source agreement really helps. On historical data ProSoccer predictions did not improve accuracy beyond what the odds say."
+    },
+    "words": [
+      [
+        "Chance",
+        "Calculated from the odds after removing the bookmaker's margin. Source votes do not change it."
+      ],
+      [
+        "Value",
+        "How much better or worse the STS odds are than the fair odds. A minus means you lose in the long run. Usually it is a minus."
+      ],
+      [
+        "Change",
+        "How much the STS odds have risen or fallen since the first price the program saved. A drop means the bookmaker thinks the pick is more likely than before. The chance already reflects that, so it is not a separate hint about what to play. Hover over a price to see the later prices."
+      ],
+      [
+        "Average return",
+        "How much a slip returns on average after tax if you played it a very large number of times."
+      ],
+      [
+        "Win after tax",
+        "12% tax is taken from the stake, and when the win exceeds PLN 2,280, another 10% of the whole amount."
+      ],
+      [
+        "Online and offline",
+        "You place online slips yourself at STS and only record them here. Offline slips are on paper, without money."
+      ]
+    ],
+    "files": [
+      [
+        "The page does not open",
+        "Start “AkuBetLab” in the program folder. The address is http://127.0.0.1:8765, on this computer only."
+      ],
+      [
+        "Database",
+        "akubetlab.db in the program's data folder. Do not use one database on two computers at the same time."
+      ],
+      [
+        "Download with errors",
+        "Usually it is enough to try again later. Details: %LOCALAPPDATA%\\akubetlab, files harmonogram.log and collect.log."
+      ],
+      [
+        "Missing match result",
+        "Happens in cups when extra time was possible. After the match a field appears on the slip where you enter the score after 90 minutes."
+      ],
+      [
+        "The simulator did not play",
+        "There were too few matching matches in the next 24 hours, or they are already on an earlier slip of that strategy."
+      ],
+      [
+        "“Refresh data” does not work",
+        "The message “The program is not responding” while the program is running usually means an ad blocker in the browser. Turn it off for 127.0.0.1."
+      ]
+    ]
+  },
+  "step": {
+    "mecze STS": "STS matches",
+    "Strefa Inspiracji": "Inspiration Zone",
+    "rynek": "market odds",
+    "ProSoccer": "ProSoccer",
+    "Zulubet": "Zulubet",
+    "Statarea": "Statarea",
+    "kursy STS": "STS odds",
+    "wyniki": "results",
+    "kupony": "slips",
+    "symulator": "simulator",
+    "STS": "STS",
+    "kupony ze Strefy": "Zone slips",
+    "zbieranie": "data download"
+  }
+}

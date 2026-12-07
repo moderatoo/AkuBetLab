@@ -155,3 +155,10 @@ def test_simulator_follows_settings(db):
     one, two = [{x["match"] for x in json.loads(k)} for k, in db.execute("SELECT legs FROM coupons WHERE style = 'rozsadny' ORDER BY id")]
     assert len(one) == len(two) == 8 and not one & two
     assert {s for s, in db.execute("SELECT stake FROM coupons")} == {5}
+
+
+def test_simulation_joins_modes(db):
+    for mode in ("online", "offline"):
+        db.execute("INSERT INTO coupons (ts, style, stake, odds, p, legs, mode, won, paid) VALUES ('2026-01-01', 'x', 2, 3, .3, '[]', ?, 0, 0)", (mode,))
+    assert [s["coupons"] for s in ako.simulation(db, ("online", "offline"), "razem")] == [2]
+    assert ako.simulation(db, "online")[0]["style"] == "online"

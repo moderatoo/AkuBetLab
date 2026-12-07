@@ -1,8 +1,11 @@
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Note, Title } from "@/components/bits"
+import { Card, Legend, scale } from "@/components/Simulator"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { pct, useApi, zl } from "@/lib/api"
+import { date, marketName, num1, pct, sourceName, useApi, zl, type Strategy } from "@/lib/api"
+import i18n from "@/lib/i18n"
 
 type Group = {
   mode: string; kind: string; count: number; staked: number; open: number; open_stake: number; open_win: number
@@ -17,11 +20,10 @@ type Data = {
   sources: Source[]
 }
 
-const KINDS: Record<string, string> = { recznie: "dobrane ręcznie", propozycja: "z propozycji AKO", automat: "automat" }
-const MODES: Record<string, string> = { online: "Online", offline: "Offline", symulator: "Symulator" }
-const n = (x: number) => x.toLocaleString("pl-PL", { maximumFractionDigits: 1 })
-const none = <span className="text-muted-foreground">brak</span>
-const share = (a: number, b: number) => (b ? <><b>{pct(a / b)}</b> <span className="text-muted-foreground">({n(a)} z {b})</span></> : none)
+const n = num1
+const None = () => <span className="text-muted-foreground">{i18n.t("none")}</span>
+const none = <None />
+const share = (a: number, b: number) => (b ? <><b>{pct(a / b)}</b> <span className="text-muted-foreground">({i18n.t("coupons.of", { n: n(a), of: b })})</span></> : none)
 const Money = ({ x }: { x: number }) => (
   <b className={x > 0.004 ? "text-good" : x < -0.004 ? "text-destructive" : ""}>{x > 0.004 ? "+" : x < -0.004 ? "−" : ""}{zl(Math.abs(x))}</b>
 )
@@ -60,62 +62,80 @@ function total(gs: Group[]) {
 }
 
 function CouponMoney({ groups }: { groups: Group[] }) {
+  const t = i18n.t
   const line = (key: string, name: string, g: Group, sum = false) => ({
     key, sum,
-    cells: [name, g.count, zl(g.staked), g.open ? `${g.open} za ${zl(g.open_stake)}` : 0, g.settled ? `${g.won} z ${g.settled}` : none,
+    cells: [name, g.count, zl(g.staked), g.open ? t("stats.openFor", { n: g.open, stake: zl(g.open_stake) }) : 0, g.settled ? t("coupons.of", { n: g.won, of: g.settled }) : none,
       g.settled ? n(g.won_expected) : none, g.settled ? zl(g.paid) : none, g.settled ? <Money x={g.paid - g.settled_stake} /> : none,
       g.settled ? pct(g.paid / g.settled_stake) : none],
   })
-  const rows = groups.map((g) => line(g.mode + g.kind, `${MODES[g.mode]}, ${KINDS[g.kind]}`, g))
+  const rows = groups.map((g) => line(g.mode + g.kind, `${t(`stats.mode.${g.mode as "online"}`)}, ${t(`stats.kind.${g.kind as "recznie"}`)}`, g))
   const paper = groups.filter((g) => g.mode !== "online"), real = groups.filter((g) => g.mode === "online")
-  if (real.length > 1) rows.push(line("real", "Razem online", total(real), true))
-  if (paper.length > 1) rows.push(line("paper", "Razem na papierze", total(paper), true))
+  if (real.length > 1) rows.push(line("real", t("stats.realTotal"), total(real), true))
+  if (paper.length > 1) rows.push(line("paper", t("stats.paperTotal"), total(paper), true))
   const all = total(groups)
   return (
     <>
-      <Grid head={["Kupony", "Zagrane", "Włożone", "W grze", "Trafione", "Oczekiwane", "Wróciło", "Bilans", "Zwrot"]} rows={rows} />
+      <Grid head={(["coupons", "played", "staked", "open", "won", "expected", "paid", "balance", "return"] as const).map((k) => t(`stats.col.${k}`))} rows={rows} />
       <p className="mt-2 max-w-[80ch] text-muted-foreground">
-        Kupony w grze mogą jeszcze dać najwyżej {zl(all.open_win)}. Przegrane o jeden typ: {all.near}.
+        {t("stats.openWin", { win: zl(all.open_win), near: all.near })}
       </p>
     </>
   )
 }
 
-const rowsOf = (xs: Row[], all: number) => xs.map((r) => ({
-  key: r.name, cells: [r.name, r.count, all ? pct(r.count / all) : none, share(r.hit, r.done), r.done ? pct(r.expected / r.done) : none],
+const rowsOf = (xs: Row[], all: number, name = sourceName) => xs.map((r) => ({
+  key: r.name, cells: [name(r.name), r.count, all ? pct(r.count / all) : none, share(r.hit, r.done), r.done ? pct(r.expected / r.done) : none],
 }))
 
 export function Stats() {
+  const { t } = useTranslation()
   const { data: d, error } = useApi<Data>("stats")
   const c = d?.collected
+  const mine = useApi<Strategy[]>("simulator?mine=true")
+  const [show, setShow] = useState("razem")
+  const chart = mine.data?.find((s) => s.style === show) ?? mine.data?.[0]
+  const { lo, hi } = scale(chart && [chart])
   return (
     <section>
-      <Title hint="Przy małej liczbie wyników procenty niewiele znaczą. Wnioski wyciągaj dopiero po co najmniej 100 rozegranych typach.">Statystyki</Title>
-      {error ? <Note error>{error}</Note> : !d || !c ? <Note>Liczę statystyki…</Note> : (
+      <Title hint={t("stats.hint")}>{t("tab.statystyki")}</Title>
+      {error ? <Note error>{error}</Note> : !d || !c ? <Note>{t("stats.loading")}</Note> : (
         <div className="grid grid-cols-1 gap-9">
-          <Part title="Kupony i pieniądze" hint="Online to prawdziwe pieniądze. Offline i symulator pokazują, ile wyszłoby na papierze. Bilans i zwrot liczą tylko rozliczone kupony, po podatku.">
-            {d.coupons.length ? <CouponMoney groups={d.coupons} /> : <Note>Nie ma jeszcze żadnego kuponu.</Note>}
+          <Part title={t("stats.money")} hint={t("stats.moneyHint")}>
+            {d.coupons.length ? <CouponMoney groups={d.coupons} /> : <Note>{t("stats.noCoupons")}</Note>}
           </Part>
-          <Part title="Trafność źródeł" hint="Porównujemy, kogo źródło uważa za faworyta meczu (1, X albo 2), z faworytem według kursów STS, na tych samych meczach. Źródło coś wnosi dopiero wtedy, gdy trafia częściej niż kursy.">
-            <Grid head={["Źródło", "Mecze", "Zgodne z kursami", "Trafia źródło", "Trafiają kursy"]}
-              rows={d.sources.map((s) => ({ key: s.name, cells: [s.name, s.count, share(s.same, s.count), share(s.hit, s.done), share(s.sts, s.done)] }))} />
+          {!!mine.data?.length && (
+            <Part title={t("stats.chart")} hint={t("stats.chartHint")}>
+              <div className="mb-3 inline-flex rounded-lg border bg-card p-1" role="group" aria-label={t("stats.which")}>
+                {mine.data.map((s) => (
+                  <button key={s.style} type="button" aria-pressed={chart === s} onClick={() => setShow(s.style)}
+                    className={`rounded-md px-3 py-1 font-medium ${chart === s ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                    {t(`stats.show.${s.style as "razem"}`)}
+                  </button>
+                ))}
+              </div>
+              <Legend />
+              {chart && <div className="max-w-xl"><Card s={chart} lo={lo} hi={hi} /></div>}
+            </Part>
+          )}
+          <Part title={t("stats.sources")} hint={t("stats.sourcesHint")}>
+            <Grid head={(["source", "matches", "agree", "sourceHits", "oddsHit"] as const).map((k) => t(`stats.col.${k}`))}
+              rows={d.sources.map((s) => ({ key: s.name, cells: [sourceName(s.name), s.count, share(s.same, s.count), share(s.hit, s.done), share(s.sts, s.done)] }))} />
           </Part>
           {d.picks.all.count > 0 && (
             <div className="grid grid-cols-1 gap-9 2xl:grid-cols-2">
-              <Part title="Nasze typy a poparcie źródeł" hint="Typy ze wszystkich kuponów, każdy liczony raz. Jeden typ może mieć poparcie kilku źródeł.">
-                <Grid head={["Poparcie", "Typy", "Udział", "Trafione", "Oczekiwane"]} rows={[...rowsOf(d.picks.votes, d.picks.all.count), { ...rowsOf([d.picks.all], d.picks.all.count)[0], sum: true }]} />
+              <Part title={t("stats.votes")} hint={t("stats.votesHint")}>
+                <Grid head={(["support", "picks", "share", "won", "expected"] as const).map((k) => t(`stats.col.${k}`))} rows={[...rowsOf(d.picks.votes, d.picks.all.count), { ...rowsOf([d.picks.all], d.picks.all.count)[0], sum: true }]} />
               </Part>
-              <Part title="Nasze typy według rynku" hint="„Oczekiwane” to średnia szansa wyliczona z kursów. Trafione powinny być blisko niej.">
-                <Grid head={["Rynek", "Typy", "Udział", "Trafione", "Oczekiwane"]} rows={rowsOf(d.picks.markets, d.picks.all.count)} />
+              <Part title={t("stats.markets")} hint={t("stats.marketsHint")}>
+                <Grid head={(["market", "picks", "share", "won", "expected"] as const).map((k) => t(`stats.col.${k}`))} rows={rowsOf(d.picks.markets, d.picks.all.count, marketName)} />
               </Part>
             </div>
           )}
-          <Part title="Zebrane dane" hint={c.since ? `Od ${new Date(c.since).toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" })}.` : undefined}>
+          <Part title={t("stats.data")} hint={c.since ? t("stats.since", { date: date(c.since) }) : undefined}>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-lg border bg-card p-5 sm:grid-cols-3 lg:grid-cols-4">
-              {([["Pobrania kursów", c.runs], ["Mecze", c.matches], ["Kursy STS", c.odds], ["Zapisy kursów rynkowych", c.market], ["Mecze z wynikiem", c.scores],
-                ["Prognozy ProSoccer", c.prosoccer], ["Prognozy Zulubet", c.zulubet], ["Prognozy Statarea", c.statarea], ["Kupony ze Strefy", c.strefa],
-                ["Typy z tych kuponów", c.strefa_legs], ["Rozmiar bazy w MB", c.mb]] as [string, number][]).map(([k, v]) => (
-                <div key={k} className="flex flex-col-reverse justify-end"><dt className="text-sm text-muted-foreground">{k}</dt><dd className="font-heading text-2xl font-bold">{n(v)}</dd></div>
+              {(["runs", "matches", "odds", "market", "scores", "prosoccer", "zulubet", "statarea", "strefa", "strefa_legs", "mb"] as const).map((k) => [k, c[k]] as const).map(([k, v]) => (
+                <div key={k} className="flex flex-col-reverse justify-end"><dt className="text-sm text-muted-foreground">{t(`stats.collected.${k}`)}</dt><dd className="font-heading text-2xl font-bold">{n(v)}</dd></div>
               ))}
             </dl>
           </Part>

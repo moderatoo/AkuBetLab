@@ -1,43 +1,70 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 import { Tooltip } from "radix-ui"
 import { useState, type CSSProperties, type ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { TableHead } from "@/components/ui/table"
-import { key, odds, tone, when, type Leg } from "@/lib/api"
+import { key, marketName, odds, pickName, tone, useApi, when, type Leg } from "@/lib/api"
+import i18n from "@/lib/i18n"
+
+/** Rynek i typ czytelnie, np. do etykiet dla czytnika ekranu. */
+export const legText = (x: Pick<Leg, "market" | "pick">) => `${marketName(x.market)}: ${pickName(x.pick)}`
 
 export type Slip = { has: (k: string) => boolean; toggle: (x: Leg) => void; add: (xs: Leg[]) => void }
 
 export function Market({ market, pick }: { market: string; pick: string }) {
   return (
     <span className="market inline-block rounded-sm px-1.5 py-0.5 text-sm font-medium" style={{ "--tone": tone(market) } as CSSProperties}>
-      {market}: <b className="font-semibold">{pick}</b>
+      {marketName(market)}: <b className="font-semibold">{pickName(pick)}</b>
     </span>
   )
 }
 
 function Age({ ts }: { ts: string | null }) {
-  if (!ts) return "Nie wiadomo, z kiedy jest ten kurs."
+  const t = i18n.t
+  if (!ts) return t("age.unknown")
   const min = Math.max(0, Math.floor((Date.now() - Date.parse(ts)) / 60000))
-  const ago = min < 1 ? "przed chwilą" : min < 60 ? `${min} min temu` : `${Math.floor(min / 60)} h ${min % 60} min temu`
+  const ago = min < 1 ? t("age.now") : min < 60 ? t("age.min", { m: min }) : t("age.hmin", { h: Math.floor(min / 60), m: min % 60 })
   return (
     <>
-      <b>{min < 5 ? "Kurs aktualny" : min < 720 ? "Kurs mógł się już zmienić" : "Kurs za stary"}</b>
-      <br />Pobrany z STS: {when(ts)}, {ago}.
-      {min >= 5 && <><br />Na żółtym kuponie program sprawdzi go ponownie.</>}
+      <b>{min < 5 ? t("age.fresh") : min < 720 ? t("age.maybe") : t("age.old")}</b>
+      <br />{t("age.from", { when: when(ts), ago })}
+      {min >= 5 && <><br />{t("age.recheck")}</>}
     </>
   )
 }
 
-/** Po chwili nad kursem pokazuje, z kiedy on jest. */
-export function OddsTip({ ts, children }: { ts: string | null; children: ReactNode }) {
+/** O ile procent kurs zmienil sie od pierwszego, ktory zapisal program; null, gdy nie ma z czym porownac. */
+export const change = (x: Leg) => (x.first ? (x.odds / x.first - 1) * 100 : null)
+
+const SHOWN = 6
+
+function History({ leg }: { leg: Leg }) {
+  const { t } = useTranslation()
+  const { data } = useApi<{ ts: string; odds: number }[]>(`history?${new URLSearchParams({ match: leg.match, market: leg.market, pick: leg.pick })}`)
+  if (!data || data.length < 2) return null
+  return (
+    <div className="mt-2 border-t border-background/30 pt-2">
+      <b>{t("history.title")}</b>
+      {data.length > SHOWN && <div>{t("history.earlier", { n: data.length - SHOWN })}</div>}
+      <table><tbody>
+        {data.slice(-SHOWN).map((h) => <tr key={h.ts}><td className="pr-4">{when(h.ts)}</td><td className="text-right font-bold">{odds(h.odds)}</td></tr>)}
+      </tbody></table>
+    </div>
+  )
+}
+
+/** Po chwili nad kursem pokazuje, z kiedy on jest i jak sie zmienial. */
+export function OddsTip({ leg, children }: { leg: Leg; children: ReactNode }) {
   return (
     <Tooltip.Root>
       <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
       <Tooltip.Portal>
         <Tooltip.Content sideOffset={6} collisionPadding={8} className="z-50 max-w-72 rounded-md bg-foreground px-3 py-2 text-sm text-background shadow-lg">
-          <Age ts={ts} />
+          <Age ts={leg.ts ?? null} />
+          <History leg={leg} />
           <Tooltip.Arrow className="fill-foreground" />
         </Tooltip.Content>
       </Tooltip.Portal>
@@ -48,10 +75,10 @@ export function OddsTip({ ts, children }: { ts: string | null; children: ReactNo
 export function OddsButton({ leg, slip }: { leg: Leg; slip: Slip }) {
   const on = slip.has(key(leg))
   return (
-    <OddsTip ts={leg.ts}><Button
+    <OddsTip leg={leg}><Button
       variant="secondary"
       aria-pressed={on}
-      aria-label={`${on ? "Usuń z kuponu" : "Dodaj do kuponu"}: ${leg.name}, ${leg.market} ${leg.pick}, kurs ${odds(leg.odds)}`}
+      aria-label={i18n.t(on ? "slip.removeLabel" : "slip.addLabel", { name: leg.name, leg: legText(leg), odds: odds(leg.odds) })}
       onClick={() => slip.toggle(leg)}
       className="w-16 font-heading text-base font-bold aria-pressed:bg-ticket aria-pressed:text-ink"
     >
@@ -105,12 +132,13 @@ export function SortHead<S extends string>({ id, sort, desc, click, right, child
 export function PickBox({ leg, slip }: { leg: Leg; slip: Slip }) {
   return (
     <input type="checkbox" checked={slip.has(key(leg))} onChange={() => slip.toggle(leg)}
-      aria-label={`${leg.name}, ${leg.market} ${leg.pick}`} className="block size-5 accent-primary" />
+      aria-label={`${leg.name}, ${legText(leg)}`} className="block size-5 accent-primary" />
   )
 }
 
 /** Dodaje do kuponu pierwsze N typow z listy, po jednym z meczu. */
 export function AddTop({ legs, slip }: { legs: Leg[]; slip: Slip }) {
+  const { t } = useTranslation()
   const [take, setTake] = useState("8")
   const ok = /^([1-9]|[1-4]\d|50)$/.test(take.trim()) // API przyjmuje do 50 typow
   return (
@@ -123,10 +151,10 @@ export function AddTop({ legs, slip }: { legs: Leg[]; slip: Slip }) {
         slip.add([...one.values()].slice(0, Number(take)))
       }}
     >
-      <Button type="submit" disabled={!ok || !legs.length}>Dodaj pierwsze</Button>
-      <Input aria-label="Ile typów dodać z listy" inputMode="numeric" maxLength={2} value={take} aria-invalid={!ok}
+      <Button type="submit" disabled={!ok || !legs.length}>{t("addTop.button")}</Button>
+      <Input aria-label={t("addTop.label")} inputMode="numeric" maxLength={2} value={take} aria-invalid={!ok}
         onChange={(e) => setTake(e.target.value)} onFocus={(e) => e.target.select()} className="h-8 w-12 bg-card text-center font-bold" />
-      z listy
+      {t("addTop.suffix")}
     </form>
   )
 }

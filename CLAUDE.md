@@ -67,6 +67,7 @@ zwykłe kursy mają klucz `1m...`, `16m...` to SuperOferta.
 
 Kursy z kuponu sprawdza `collect.refresh_odds` (`POST /api/odds`): tylko mecze z kuponu, co 30 s przy widocznej stronie, nie częściej niż co 20 s na mecz, stop po awarii.
 Nadpisuje kursy ostatniej zbiórki, a godzinę trzyma `sts_checked`; `Leg.ts` mówi, z kiedy jest kurs.
+Historia kursu to kolejne zbiórki w `sts_odds` (`ako.history`), a `Leg.first` to pierwszy zapisany kurs. Zmiana kursu jest tylko do wglądu: nie ma głosu przy wyborze typów.
 
 Paczka (`collect.FROZEN`) trzyma bazę w folderze użytkownika (`CACHE/data`), a nie obok kodu. Automat jest tylko na Windows; na Macu i Linuksie „Odśwież dane” pobiera też Strefę.
 
@@ -84,6 +85,10 @@ Paczka (`collect.FROZEN`) trzyma bazę w folderze użytkownika (`CACHE/data`), a
 - Kupon ma tryb: online (użytkownik stawia go sam w STS) albo offline (na papierze). Oba są w historii i rozliczane, z osobnym bilansem.
   Propozycja po usunięciu typu zapisuje się jako `wlasny`, żeby nie psuć porównania strategii.
 - Kolor oznacza rodzaj rynku (`--m-*`), żółty oznacza kupon. Motyw jasny i ciemny zmieniać razem.
+- Języki: polski, angielski, ukraiński (i18next, `web/src/lib/i18n.ts`). Każdy tekst strony idzie przez `t()` i trafia do wszystkich trzech plików
+  `web/src/locales/*.json` (Pomoc też tam jest); `test_locales.py` pilnuje kompletu. Liczby, kwoty i daty tylko przez funkcje z `lib/api.ts`
+  (Intl według języka), nigdy `toLocaleString("pl-PL")`. Nazwy rynków, typów i strategii są identyfikatorami po polsku: tłumaczy je tylko ekran
+  (`marketName`, `pickName`, `styleName`). Komunikat błędu z Pythona dopisać do `api.MESSAGES`. Dziennik zmian zostaje po polsku. Font Fira Sans ma cyrylicę.
 
 ## Wersje
 

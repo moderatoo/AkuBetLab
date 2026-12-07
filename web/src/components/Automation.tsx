@@ -1,11 +1,13 @@
 import { Plus, Power, PowerOff, Trash2, X } from "lucide-react"
 import { useState, type ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
 import { Note, num, Title } from "@/components/bits"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { call, STYLES, useApi, when } from "@/lib/api"
+import { call, stepNames, styleName, useApi, when } from "@/lib/api"
+import i18n from "@/lib/i18n"
 
 type Settings = { enabled: boolean; times: string[]; strefa: number; simulator: boolean; coupons: number; stake: number; off: string[] }
 type State = Settings & { supported: boolean; exists: boolean; running: boolean; next: string | null; strategies: string[]; last: { at: string; finished: boolean; failed: string[] } | null }
@@ -26,7 +28,7 @@ function Panel({ title, on, toggle, children }: { title: string; on: boolean; to
         <span className="font-heading text-xl font-bold">{title}</span>
         <span className={`ml-auto flex items-center gap-2 rounded-full px-3 py-1 font-semibold ${on ? "bg-primary text-primary-foreground" : "bg-muted-foreground text-background"}`}>
           {on ? <Power className="size-4" aria-hidden /> : <PowerOff className="size-4" aria-hidden />}
-          {on ? "Włączone" : "Wyłączone"}
+          {i18n.t(on ? "auto.on" : "auto.off")}
         </span>
       </label>
       <div className={`mt-4 grid gap-5 ${on ? "" : "opacity-60"}`}>{children}</div>
@@ -46,15 +48,16 @@ function NumberField({ id, label, hint, value, set, ok }: { id: string; label: s
 
 function Last({ s }: { s: State }) {
   const { last } = s
+  const t = i18n.t
   return (
     <div className="mb-4 flex flex-wrap gap-x-8 gap-y-1">
-      <p>Następne uruchomienie: <b>{s.next ? when(s.next) : s.exists ? "brak, automat jest wyłączony" : "brak, nie ma automatu"}</b></p>
+      <p>{t("auto.next")}: <b>{s.next ? when(s.next) : s.exists ? t("auto.nextOff") : t("auto.nextNone")}</b></p>
       <p>
-        {s.running ? <b>Właśnie pobiera dane.</b> : !last ? "Automat jeszcze nie pobierał danych na tym komputerze." : (
-          <>Ostatnie: <b>{when(last.at)}</b>,{" "}
-            {!last.finished ? <b className="text-destructive">przerwane przed końcem</b>
-              : last.failed.length ? <b className="text-destructive">nie udało się: {last.failed.join(", ")}</b>
-              : <b className="text-good">bez błędów</b>}</>
+        {s.running ? <b>{t("auto.running")}</b> : !last ? t("auto.never") : (
+          <>{t("auto.last")}: <b>{when(last.at)}</b>,{" "}
+            {!last.finished ? <b className="text-destructive">{t("auto.interrupted")}</b>
+              : last.failed.length ? <b className="text-destructive">{t("auto.failed", { list: stepNames(last.failed) })}</b>
+              : <b className="text-good">{t("auto.ok")}</b>}</>
         )}
       </p>
     </div>
@@ -62,6 +65,7 @@ function Last({ s }: { s: State }) {
 }
 
 export function Automation() {
+  const { t } = useTranslation()
   const { data, error, reload } = useApi<State>("automation")
   const [edited, setEdited] = useState<Draft>()
   const [busy, setBusy] = useState(false)
@@ -89,15 +93,15 @@ export function Automation() {
   }
 
   const body = (x: object) => ({ ...d, strefa: Number(d?.strefa), coupons: Number(d?.coupons), stake, ...x })
-  const save = () => run(() => call("automation", body({}), undefined, "PUT"), "Ustawienia zapisane")
-  const create = () => run(() => call("automation", body({ create: true, enabled: true }), undefined, "PUT"), "Automat założony i włączony")
-  const remove = () => run(() => call("automation", {}, undefined, "DELETE"), "Automat usunięty z Windows")
+  const save = () => run(() => call("automation", body({}), undefined, "PUT"), t("auto.saved"))
+  const create = () => run(() => call("automation", body({ create: true, enabled: true }), undefined, "PUT"), t("auto.created"))
+  const remove = () => run(() => call("automation", {}, undefined, "DELETE"), t("auto.removed"))
   const ok = okStrefa && okCoupons && okStake && okTimes
 
   return (
     <section>
-      <Title hint="Co program robi sam, bez klikania. Prawdziwego zakładu w STS nie stawia nigdy.">Automaty</Title>
-      {error ? <Note error>{error}</Note> : !data || !d ? <Note>Sprawdzam harmonogram…</Note> : (
+      <Title hint={t("auto.hint")}>{t("tab.automaty")}</Title>
+      {error ? <Note error>{error}</Note> : !data || !d ? <Note>{t("auto.loading")}</Note> : (
         <form onSubmit={(e) => {
           e.preventDefault()
           save()
@@ -106,83 +110,76 @@ export function Automation() {
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
             {!data.supported ? (
               <section className="rounded-lg border border-t-4 border-t-muted-foreground bg-card p-5">
-                <h3 className="font-heading text-xl font-bold">Pobieranie danych</h3>
-                <p className="mt-3">Automat działa na razie tylko na Windows. Tutaj klikaj „Odśwież dane” u góry strony. Pobiera to wszystko, także kupony ze Strefy.</p>
+                <h3 className="font-heading text-xl font-bold">{t("auto.collect")}</h3>
+                <p className="mt-3">{t("auto.windowsOnly")}</p>
               </section>
             ) : !data.exists ? (
               <section className="rounded-lg border border-t-4 border-t-muted-foreground bg-card p-5">
-                <h3 className="font-heading text-xl font-bold">Pobieranie danych</h3>
-                <p className="my-3">
-                  Na tym komputerze nie ma automatu. Po założeniu Windows sam codziennie pobierze kursy, wyniki, prognozy i kupony ze Strefy, nawet gdy ten program jest zamknięty.
-                  Godziny ustawisz zaraz potem.
-                </p>
-                <Button type="button" size="lg" disabled={busy || !ok} onClick={create}><Plus /> {busy ? "Zakładam…" : "Załóż automat"}</Button>
+                <h3 className="font-heading text-xl font-bold">{t("auto.collect")}</h3>
+                <p className="my-3">{t("auto.missing")}</p>
+                <Button type="button" size="lg" disabled={busy || !ok} onClick={create}><Plus /> {busy ? t("auto.creating") : t("auto.create")}</Button>
               </section>
             ) : (
-            <Panel title="Pobieranie danych" on={d.enabled} toggle={(enabled) => set({ enabled })}>
-              <p className="text-muted-foreground">
-                Ten automat ściąga kursy, wyniki, prognozy i kupony ze Strefy. Uruchamia go Harmonogram zadań Windows (zadanie „akubetlab”), więc działa także wtedy, gdy ten program jest zamknięty.
-              </p>
+            <Panel title={t("auto.collect")} on={d.enabled} toggle={(enabled) => set({ enabled })}>
+              <p className="text-muted-foreground">{t("auto.collectInfo")}</p>
               <fieldset>
-                <legend className="font-medium">Codziennie o godzinie</legend>
+                <legend className="font-medium">{t("auto.daily")}</legend>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
-                  {d.times.map((t, i) => (
+                  {d.times.map((tm, i) => (
                     <span key={i} className="flex items-center rounded-md border bg-background">
-                      <input type="time" required value={t} aria-label={`Godzina ${i + 1}`} className="h-9 rounded-md bg-transparent px-2 dark:[color-scheme:dark]"
+                      <input type="time" required value={tm} aria-label={t("auto.hour", { n: i + 1 })} className="h-9 rounded-md bg-transparent px-2 dark:[color-scheme:dark]"
                         onChange={(e) => set({ times: d.times.map((x, j) => (j === i ? e.target.value : x)) })} />
                       {d.times.length > 1 && (
-                        <button type="button" aria-label={`Usuń godzinę ${t}`} onClick={() => set({ times: d.times.filter((_, j) => j !== i) })} className="rounded-sm p-2 hover:text-destructive">
+                        <button type="button" aria-label={t("auto.removeHour", { time: tm })} onClick={() => set({ times: d.times.filter((_, j) => j !== i) })} className="rounded-sm p-2 hover:text-destructive">
                           <X className="size-4" />
                         </button>
                       )}
                     </span>
                   ))}
-                  {d.times.length < 6 && <Button type="button" variant="outline" onClick={() => set({ times: [...d.times, "18:00"] })}><Plus /> Dodaj godzinę</Button>}
+                  {d.times.length < 6 && <Button type="button" variant="outline" onClick={() => set({ times: [...d.times, "18:00"] })}><Plus /> {t("auto.addHour")}</Button>}
                 </div>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Najwyżej 6 razy dziennie. Musisz być zalogowany w Windows. Gdy komputer jest wtedy wyłączony, dane pobiorą się po włączeniu. Godziny dotyczą tylko tego komputera.
-                </p>
+                <p className="mt-1 text-sm text-muted-foreground">{t("auto.hoursInfo")}</p>
               </fieldset>
-              <NumberField id="strefa-ile" label="Nowe kupony ze Strefy za każdym razem" value={d.strefa} set={(strefa) => set({ strefa })} ok={okStrefa}
-                hint="Od 0 do 100, a 0 wyłącza. Jeden kupon trwa 3 sekundy, żeby STS nas nie zablokował." />
+              <NumberField id="strefa-ile" label={t("auto.strefa")} value={d.strefa} set={(strefa) => set({ strefa })} ok={okStrefa}
+                hint={t("auto.strefaHint")} />
               <div className="flex flex-wrap items-center gap-2 border-t pt-4">
-                {!sure ? <Button type="button" variant="ghost" onClick={() => setSure(true)}><Trash2 /> Usuń automat z Windows</Button> : (
+                {!sure ? <Button type="button" variant="ghost" onClick={() => setSure(true)}><Trash2 /> {t("auto.remove")}</Button> : (
                   <>
-                    Usunąć automat? Zebrane dane i kupony zostaną, a automat można założyć ponownie.
-                    <Button type="button" variant="destructive" disabled={busy} onClick={remove}>Usuń</Button>
-                    <Button type="button" variant="outline" onClick={() => setSure(false)}>Zostaw</Button>
+                    {t("auto.removeAsk")}
+                    <Button type="button" variant="destructive" disabled={busy} onClick={remove}>{t("coupons.deleteYes")}</Button>
+                    <Button type="button" variant="outline" onClick={() => setSure(false)}>{t("coupons.keep")}</Button>
                   </>
                 )}
               </div>
             </Panel>
             )}
-            <Panel title="Symulator" on={d.simulator} toggle={(simulator) => set({ simulator })}>
-              <p className="text-muted-foreground">Po każdym pobraniu danych, także z przycisku „Odśwież dane”, gra na papierze i rozlicza kupony.</p>
+            <Panel title={t("tab.symulator")} on={d.simulator} toggle={(simulator) => set({ simulator })}>
+              <p className="text-muted-foreground">{t("auto.simInfo")}</p>
               <div className="grid gap-5 sm:grid-cols-2">
-                <NumberField id="ile-kuponow" label="Kupony na strategię dziennie" value={d.coupons} set={(coupons) => set({ coupons })} ok={okCoupons}
-                  hint="Od 1 do 5. Każdy kolejny ma inne mecze, więc słabsze typy." />
-                <NumberField id="stawka-sym" label="Stawka na kupon w zł" value={d.stake} set={(v) => set({ stake: v })} ok={okStake}
-                  hint="Od 2 zł. Dotyczy tylko nowych kuponów." />
+                <NumberField id="ile-kuponow" label={t("auto.coupons")} value={d.coupons} set={(coupons) => set({ coupons })} ok={okCoupons}
+                  hint={t("auto.couponsHint")} />
+                <NumberField id="stawka-sym" label={t("auto.stake")} value={d.stake} set={(v) => set({ stake: v })} ok={okStake}
+                  hint={t("auto.stakeHint")} />
               </div>
               <fieldset>
-                <legend className="font-medium">Strategie, które grają</legend>
+                <legend className="font-medium">{t("auto.strategies")}</legend>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
                   {data.strategies.map((s) => (
                     <label key={s} className="flex cursor-pointer items-center gap-2">
                       <input type="checkbox" checked={!d.off.includes(s)} className={BOX}
                         onChange={(e) => set({ off: e.target.checked ? d.off.filter((x) => x !== s) : [...d.off, s] })} />
-                      {STYLES[s] ?? s}
+                      {styleName(s)}
                     </label>
                   ))}
                 </div>
-                <p className="mt-2 text-sm text-muted-foreground">Wyłączona strategia zachowuje dotychczasowe kupony i wyniki.</p>
+                <p className="mt-2 text-sm text-muted-foreground">{t("auto.strategyOff")}</p>
               </fieldset>
             </Panel>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button type="submit" size="lg" disabled={busy || !edited || !ok}>{busy ? "Zapisuję…" : "Zapisz ustawienia"}</Button>
-            {edited && !busy && <Button type="button" size="lg" variant="outline" onClick={() => setEdited(undefined)}>Cofnij zmiany</Button>}
-            {edited && !busy && <span className="text-muted-foreground">Masz niezapisane zmiany.</span>}
+            <Button type="submit" size="lg" disabled={busy || !edited || !ok}>{busy ? t("auto.saving") : t("auto.save")}</Button>
+            {edited && !busy && <Button type="button" size="lg" variant="outline" onClick={() => setEdited(undefined)}>{t("auto.revert")}</Button>}
+            {edited && !busy && <span className="text-muted-foreground">{t("auto.unsaved")}</span>}
           </div>
         </form>
       )}

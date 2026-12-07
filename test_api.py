@@ -38,6 +38,19 @@ def test_slip_is_priced_from_database_and_saved(client):
     assert (k["mode"], k["style"], k["won"]) == ("online", "wlasny", None) and [x["hit"] for x in k["picks"]] == [None, None]
 
 
+def test_odds_history_shows_only_changes(client):
+    assert {x["first"] for x in client.get("/api/legs").json()} == {None}  # jedna zbiorka
+    db = c.connect()
+    with db:
+        for hours, odds in ((30, 2.5), (20, 2.5), (10, 2.2)):
+            db.execute("INSERT INTO sts_odds VALUES(?,'f2','Mecz','','1',?)", (c.iso(datetime.now(timezone.utc) - timedelta(hours=hours)), odds))
+    db.close()
+    api.legs_at.cache_clear()
+    assert {(x["match"], x["pick"]): x["first"] for x in client.get("/api/legs").json() if x["first"]} == {("f2", "1"): 2.5}
+    h = client.get("/api/history", params=dict(match="f2", market="Mecz", pick="1")).json()
+    assert [x["odds"] for x in h] == [2.5, 2.2, 2.0] and h[0]["ts"] < h[1]["ts"] < h[2]["ts"]
+
+
 def test_typed_result_settles_coupon_only_after_the_match(client):
     client.post("/api/coupons", json=slip(("f2", "1"), ("f3", "2"), mode="offline"))
     score = dict(match="f2", home=0, away=1)
@@ -119,6 +132,7 @@ def test_simulator_coupons_stay_out_of_history(client):
     assert client.get("/api/coupons").json() == []
     assert [x["id"] for x in client.get("/api/coupons?simulator=true").json()] == [cid]
     assert client.get("/api/simulator").json()[0]["coupons"] == 1
+    assert client.get("/api/simulator?mine=true").json() == []
 
 
 def test_coupon_can_be_deleted(client):
@@ -133,15 +147,15 @@ def test_collect_runs_once_and_reports_failures(client, tmp_path, monkeypatch):
     monkeypatch.setattr(api, "COLLECT", [sys.executable, "-c", code])
     monkeypatch.setattr(api, "CACHE", tmp_path)
     monkeypatch.setattr(api, "job", None)
-    assert client.post("/api/collect", headers={"origin": "https://zla-strona.pl"}).status_code == 403
-    assert client.post("/api/collect", headers={"origin": ""}).status_code == 403
-    assert client.get("/api/collect").json()["running"] is False
-    assert client.post("/api/collect").json()["running"] is True
+    assert client.post("/api/zbiorka", headers={"origin": "https://zla-strona.pl"}).status_code == 403
+    assert client.post("/api/zbiorka", headers={"origin": ""}).status_code == 403
+    assert client.get("/api/zbiorka").json()["running"] is False
+    assert client.post("/api/zbiorka").json()["running"] is True
     first = api.job
-    client.post("/api/collect")
+    client.post("/api/zbiorka")
     assert api.job is first
     first.wait(10)
-    s = client.get("/api/collect").json()
+    s = client.get("/api/zbiorka").json()
     assert (s["running"], s["done"], s["failed"]) == (False, 2, ["Zulubet"])
 
 
@@ -187,3 +201,17 @@ def test_changes_come_from_backlog(client):
     rows = client.get("/api/changes").json()
     assert len(rows) > 10 and rows[0]["day"] >= rows[-1]["day"]
     assert rows[0]["version"] == client.get("/api/status").json()["version"] != "?"
+
+
+def test_messages_follow_page_language(client):
+    en = client.post("/api/chat", json=dict(messages=[dict(role="assistant", text="x")]), headers={"accept-language": "en"})
+    assert en.json()["detail"] == "The last message must be yours."
+    uk = client.post("/api/coupons", json=dict(picks=[], stake=2, mode="offline"), headers={"accept-language": "uk"})
+    pl = client.post("/api/coupons", json=dict(picks=[], stake=2, mode="offline"))
+    assert uk.status_code == pl.status_code
+
+
+def test_every_message_has_translations():
+    import api
+    for pl, (en, uk) in api.MESSAGES.items():
+        assert pl.count("{}") == en.count("{}") == uk.count("{}"), pl

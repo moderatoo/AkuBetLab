@@ -1,12 +1,14 @@
 import { Check, ExternalLink, MessageCircle, Send, Settings, Trash2, X } from "lucide-react"
 import { useEffect, useRef, useState, type PointerEvent } from "react"
+import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
 import { Market, Note } from "@/components/bits"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { call, odds, useApi, type Leg } from "@/lib/api"
+import { call, num1, odds, useApi, type Leg } from "@/lib/api"
+import i18n, { lang } from "@/lib/i18n"
 import { getView, isViewTab } from "@/lib/view"
 
 type Provider = { id: string; name: string; keys: string | null; has_key: boolean; model: string | null; url: string | null }
@@ -20,13 +22,9 @@ export type Action =
   | { kind: "run"; what: "odswiez_dane" | "rozlicz_kupony" }
 type Reply = { text: string; actions: Action[]; model: string; tokens_in: number; tokens_out: number }
 
-const IDEAS = [
-  "Co ciekawego jest dziś do zagrania?",
-  "Złóż mi rozsądny kupon za 2 zł na najbliższą dobę i wyjaśnij wybór.",
-  "Jak idą moje kupony i co najczęściej je psuje?",
-  "Pokaż mecze z najwyższą szansą i kursem od 1,40.",
-]
+const IDEAS = ["chat.idea1", "chat.idea2", "chat.idea3", "chat.idea4"] as const
 const ICON = "rounded-md p-2 hover:bg-black/20 disabled:opacity-50"
+const failed = (done: string) => done.startsWith(i18n.t("act.failed", { msg: "" }))
 
 function stored(): Message[] {
   try {
@@ -38,31 +36,33 @@ function stored(): Message[] {
 }
 
 function Model({ p, saved }: { p: Provider; saved: (a: Ai) => void }) {
+  const { t } = useTranslation()
   const [model, setModel] = useState(p.model ?? "")
   const { data, error } = useApi<string[]>(`ai/models/${p.id}`)
   const use = () => call<Ai>("ai/active", { provider: p.id, model: model.trim() }, undefined, "PUT").then((a) => {
     saved(a)
-    toast.success("Model zapisany")
+    toast.success(t("chat.modelSaved"))
   }, (e) => toast.error(e.message))
   return (
     <form className="mt-4" onSubmit={(e) => {
       e.preventDefault()
       use()
     }}>
-      <label htmlFor="model" className="block font-medium">Model</label>
+      <label htmlFor="model" className="block font-medium">{t("chat.model")}</label>
       <div className="mt-1 flex flex-wrap gap-2">
         <Input id="model" list="modele" value={model} onChange={(e) => setModel(e.target.value)} onFocus={(e) => e.target.select()} className="h-9 w-80 max-w-full bg-background" />
         <datalist id="modele">{data?.map((m) => <option key={m} value={m} />)}</datalist>
-        <Button type="submit" size="lg" variant="secondary" disabled={!model.trim() || model.trim() === p.model}>Zapisz model</Button>
+        <Button type="submit" size="lg" variant="secondary" disabled={!model.trim() || model.trim() === p.model}>{t("chat.saveModel")}</Button>
       </div>
       <p className={`mt-1 text-sm ${error ? "text-destructive" : "text-muted-foreground"}`}>
-        {error || (data ? `Do wyboru: ${data.length}. Wyczyść pole, żeby zobaczyć listę. ${p.id === "local" ? "Model musi obsługiwać narzędzia (tools)." : "Mocniejszy model odpowiada lepiej, ale kosztuje więcej."}` : "Pobieram listę modeli…")}
+        {error || (data ? `${t("chat.models", { n: data.length })} ${p.id === "local" ? t("chat.needsTools") : t("chat.stronger")}` : t("chat.loadingModels"))}
       </p>
     </form>
   )
 }
 
 function Connection({ ai, saved }: { ai: Ai; saved: (a: Ai) => void }) {
+  const { t } = useTranslation()
   const [id, setId] = useState(ai.active ?? ai.providers[0].id)
   const [key, setKey] = useState("")
   const [busy, setBusy] = useState(false)
@@ -84,49 +84,43 @@ function Connection({ ai, saved }: { ai: Ai; saved: (a: Ai) => void }) {
   }
 
   return (
-    <section aria-label="Połączenie z AI" className="mb-4 rounded-lg border bg-card p-4">
-      <h3 className="font-heading text-xl font-bold">Połączenie z AI</h3>
-      <p className="max-w-[75ch] text-muted-foreground">
-        Wybierz firmę i wklej jej klucz API albo podłącz model działający na Twoim komputerze. Możesz zapisać kilka połączeń, a czat używa zawsze jednego. Za odpowiedzi firmy płacisz według jej cennika,
-        dlatego ustaw na jej stronie miesięczny limit wydatków.
-      </p>
+    <section aria-label={t("chat.connection")} className="mb-4 rounded-lg border bg-card p-4">
+      <h3 className="font-heading text-xl font-bold">{t("chat.connection")}</h3>
+      <p className="max-w-[75ch] text-muted-foreground">{t("chat.connectionInfo")}</p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Select value={id} onValueChange={(v) => {
           setId(v)
           setKey("")
         }}>
-          <SelectTrigger aria-label="Firma" className="bg-background"><SelectValue /></SelectTrigger>
-          <SelectContent>{ai.providers.map((x) => <SelectItem key={x.id} value={x.id}>{x.name}{x.has_key ? " (zapisane)" : ""}</SelectItem>)}</SelectContent>
+          <SelectTrigger aria-label={t("chat.provider")} className="bg-background"><SelectValue /></SelectTrigger>
+          <SelectContent>{ai.providers.map((x) => <SelectItem key={x.id} value={x.id}>{x.name}{x.has_key ? ` (${t("chat.saved")})` : ""}</SelectItem>)}</SelectContent>
         </Select>
-        {p.has_key && (p.id === ai.active ? <b className="text-good">Czat używa tego połączenia</b> : (
-          <Button disabled={busy} onClick={() => run(() => call<Ai>("ai/active", { provider: p.id, model: p.model }, undefined, "PUT"), `Czat używa teraz: ${p.name}`)}>Używaj tego połączenia</Button>
+        {p.has_key && (p.id === ai.active ? <b className="text-good">{t("chat.inUse")}</b> : (
+          <Button disabled={busy} onClick={() => run(() => call<Ai>("ai/active", { provider: p.id, model: p.model }, undefined, "PUT"), t("chat.nowUsing", { name: p.name }))}>{t("chat.use")}</Button>
         ))}
-        {p.has_key && <Button variant="outline" disabled={busy} onClick={() => run(() => call<Ai>(`ai/key/${p.id}`, {}, undefined, "DELETE"), "Połączenie usunięte")}><Trash2 /> {local ? "Usuń połączenie" : "Usuń klucz"}</Button>}
+        {p.has_key && <Button variant="outline" disabled={busy} onClick={() => run(() => call<Ai>(`ai/key/${p.id}`, {}, undefined, "DELETE"), t("chat.removed"))}><Trash2 /> {local ? t("chat.removeConn") : t("chat.removeKey")}</Button>}
       </div>
       <form className="mt-4" onSubmit={(e) => {
         e.preventDefault()
-        run(() => call<Ai>("ai/key", { provider: p.id, key, url: local ? url : null }, undefined, "PUT"), local ? "Połączenie działa i jest zapisane" : "Klucz działa i jest zapisany")
+        run(() => call<Ai>("ai/key", { provider: p.id, key, url: local ? url : null }, undefined, "PUT"), local ? t("chat.connOk") : t("chat.keyOk"))
       }}>
         {local && (
           <div className="mb-3">
-            <label htmlFor="adres" className="block font-medium">Adres programu z modelem</label>
+            <label htmlFor="adres" className="block font-medium">{t("chat.url")}</label>
             <Input id="adres" value={url} spellCheck={false} onChange={(e) => setUrl(e.target.value)} className="mt-1 h-9 w-80 max-w-full bg-background" />
-            <p className="mt-1 max-w-[75ch] text-sm text-muted-foreground">
-              Ollama: http://localhost:11434, LM Studio: http://localhost:1234. Inny komputer w domu: jego adres IP, np. http://192.168.1.20:1234. Adresy z internetu są zablokowane.
-            </p>
+            <p className="mt-1 max-w-[75ch] text-sm text-muted-foreground">{t("chat.urlInfo")}</p>
           </div>
         )}
-        <label htmlFor="klucz" className="block font-medium">{local ? "Klucz (zwykle pusty)" : p.has_key ? "Nowy klucz API (zastąpi zapisany)" : "Klucz API"}</label>
+        <label htmlFor="klucz" className="block font-medium">{local ? t("chat.keyLocal") : p.has_key ? t("chat.keyNew") : t("chat.key")}</label>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <Input id="klucz" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} className="h-9 w-80 max-w-full bg-background" />
-          <Button type="submit" size="lg" disabled={busy || (local ? !url.trim() : key.trim().length < 8)}>{busy ? "Sprawdzam…" : "Sprawdź i zapisz"}</Button>
+          <Button type="submit" size="lg" disabled={busy || (local ? !url.trim() : key.trim().length < 8)}>{busy ? t("chat.checking") : t("chat.checkSave")}</Button>
           {p.keys && <a href={p.keys} target="_blank" rel="noreferrer" className="flex items-center gap-1 rounded-sm text-primary underline underline-offset-2">
-            Skąd wziąć klucz <ExternalLink className="size-3.5" aria-label="(nowa karta)" />
+            {t("chat.whereKey")} <ExternalLink className="size-3.5" aria-label={t("chat.newTab")} />
           </a>}
         </div>
         <p className="mt-1 max-w-[75ch] text-sm text-muted-foreground">
-          {local ? "Rozmowa i dane nie wychodzą do internetu i nic nie kosztują. Odpowiedzi są wolniejsze i słabsze niż z dużych płatnych modeli, więc sprawdzaj liczby na stronie."
-            : "Klucz chroni system operacyjny i zna go tylko to konto na tym komputerze. Nie trafia do bazy, OneDrive ani repozytorium."}
+          {local ? t("chat.localInfo") : t("chat.keyInfo")}
         </p>
       </form>
       {p.has_key && <Model key={p.id + p.model} p={p} saved={saved} />}
@@ -174,6 +168,7 @@ function useDrag() {
 type Props = { tab: string; picks: Leg[]; stake: string; act: (a: Action[]) => Promise<string[]> }
 
 export function Chat({ tab, picks, stake, act }: Props) {
+  const { t } = useTranslation()
   const { data, error, reload } = useApi<Ai>("ai")
   const [messages, setMessages] = useState<Message[]>(stored)
   const [text, setText] = useState("")
@@ -222,7 +217,7 @@ export function Chat({ tab, picks, stake, act }: Props) {
         zolty_kupon: picks.slice(0, 50).map((x) => ({ match: x.match, mecz: x.name, market: x.market, pick: x.pick })),
       }).slice(0, 12000)
       const r = await call<Reply>("chat", {
-        screen,
+        screen, lang: lang(),
         messages: sent.map((m, i) => {
           const done = sent[i - 1]?.done // model ma wiedziec, co program naprawde zrobil
           return { role: m.role, text: done?.length ? `[Program wykonał: ${done.join("; ")}]\n${m.text}` : m.text }
@@ -230,7 +225,7 @@ export function Chat({ tab, picks, stake, act }: Props) {
       })
       const done = r.actions.length ? await latest.current.act(r.actions) : []
       const coupon = r.actions.flatMap((a) => ("picks" in a ? a.picks : []))
-      const info = `${r.model}, tokeny: ${r.tokens_in.toLocaleString("pl-PL")} przeczytane, ${r.tokens_out.toLocaleString("pl-PL")} napisane`
+      const info = t("chat.tokens", { model: r.model, inp: num1(r.tokens_in), out: num1(r.tokens_out) })
       const one = r.actions.filter((a) => "picks" in a).length === 1
       setMessages([...all, { role: "assistant", text: r.text, coupon: one && coupon.length ? coupon : null, done, info }])
       if (!latest.current.open) setUnread(true)
@@ -245,20 +240,20 @@ export function Chat({ tab, picks, stake, act }: Props) {
 
   return (
     <>
-      <section ref={drag.box} id="czat" role="dialog" aria-label="Czat AI" hidden={!open} style={drag.style}
+      <section ref={drag.box} id="czat" role="dialog" aria-label={t("chat.title")} hidden={!open} style={drag.style}
         onKeyDown={(e) => e.key === "Escape" && !e.defaultPrevented && toggle(false)}
         className="fixed inset-x-2 top-2 bottom-2 z-40 flex flex-col overflow-hidden rounded-xl border-2 border-primary bg-background shadow-2xl [&[hidden]]:hidden sm:top-auto sm:right-5 sm:bottom-32 sm:left-auto lg:right-[calc(max(0px,(100vw-1700px)/2)+23.5rem)] lg:bottom-5 sm:h-[min(42rem,calc(100vh-9rem))] sm:w-105">
         <header onPointerDown={drag.down} className="flex items-center gap-1 bg-primary py-2 pr-2 pl-4 text-primary-foreground select-none sm:cursor-move sm:touch-none">
           <div className="min-w-0 flex-1">
-            <h2 className="font-heading text-xl leading-tight font-bold">Czat AI</h2>
+            <h2 className="font-heading text-xl leading-tight font-bold">{t("chat.title")}</h2>
             {active && <p className="truncate text-sm">{active.name}, {active.model}</p>}
           </div>
-          {messages.length > 0 && <button disabled={busy} onClick={() => setMessages([])} title="Nowa rozmowa" aria-label="Nowa rozmowa" className={ICON}><Trash2 className="size-5" /></button>}
-          {active && <button onClick={() => setSettings(!settings)} aria-expanded={settings} title="Ustawienia AI" aria-label="Ustawienia AI" className={ICON}><Settings className="size-5" /></button>}
-          <button onClick={() => toggle(false)} title="Zamknij czat" aria-label="Zamknij czat" className={ICON}><X className="size-5" /></button>
+          {messages.length > 0 && <button disabled={busy} onClick={() => setMessages([])} title={t("chat.new")} aria-label={t("chat.new")} className={ICON}><Trash2 className="size-5" /></button>}
+          {active && <button onClick={() => setSettings(!settings)} aria-expanded={settings} title={t("chat.settings")} aria-label={t("chat.settings")} className={ICON}><Settings className="size-5" /></button>}
+          <button onClick={() => toggle(false)} title={t("chat.close")} aria-label={t("chat.close")} className={ICON}><X className="size-5" /></button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto p-3">
-          {error ? <Note error>{error}</Note> : !data ? <Note>Sprawdzam połączenie…</Note> : (
+          {error ? <Note error>{error}</Note> : !data ? <Note>{t("chat.connecting")}</Note> : (
             <>
               {(settings || !active) && <Connection ai={data} saved={(a) => {
                 if (a.active === "local") setSettings(true) // pierwszy model z listy moze nie umiec narzedzi, trzeba go wybrac
@@ -266,11 +261,9 @@ export function Chat({ tab, picks, stake, act }: Props) {
               }} />}
               {active && !messages.length && (
                 <>
-                  <p className="mb-3 text-muted-foreground">
-                    Zapytaj o mecze, kupony i statystyki albo poproś o filtr, kupon lub odświeżenie danych. Nie znam wiadomości z internetu i mogę się mylić. Zakład w STS zawsze stawiasz sam.
-                  </p>
+                  <p className="mb-3 text-muted-foreground">{t("chat.intro")}</p>
                   <div className="flex flex-wrap gap-2">
-                    {IDEAS.map((x) => <Button key={x} variant="secondary" className="h-auto shrink py-2 text-left whitespace-normal" onClick={() => send(x)}>{x}</Button>)}
+                    {IDEAS.map((k) => <Button key={k} variant="secondary" className="h-auto shrink py-2 text-left whitespace-normal" onClick={() => send(t(k))}>{t(k)}</Button>)}
                   </div>
                 </>
               )}
@@ -278,18 +271,18 @@ export function Chat({ tab, picks, stake, act }: Props) {
                 <div role="log" aria-live="polite" className="grid grid-cols-1 gap-3">
                   {messages.map((m, i) => (
                     <div key={i} className={`max-w-full min-w-0 rounded-lg px-3 py-2 ${m.role === "user" ? "ml-8 justify-self-end bg-primary text-primary-foreground" : "justify-self-start border bg-card"}`}>
-                      <span className="sr-only">{m.role === "user" ? "Ty:" : "AI:"}</span>
+                      <span className="sr-only">{m.role === "user" ? t("chat.you") : "AI:"}</span>
                       <Rich text={m.text} />
                       {m.coupon && <Offer legs={m.coupon} />}
                       {m.done?.map((x) => (
-                        <p key={x} className={`mt-2 flex items-start gap-1.5 font-medium ${x.startsWith("Nie udało") ? "text-destructive" : "text-good"}`}>
-                          {x.startsWith("Nie udało") ? <X className="mt-1 size-4 shrink-0" /> : <Check className="mt-1 size-4 shrink-0" />}{x}
+                        <p key={x} className={`mt-2 flex items-start gap-1.5 font-medium ${failed(x) ? "text-destructive" : "text-good"}`}>
+                          {failed(x) ? <X className="mt-1 size-4 shrink-0" /> : <Check className="mt-1 size-4 shrink-0" />}{x}
                         </p>
                       ))}
                       {m.info && <p className="mt-2 text-sm text-muted-foreground">{m.info}</p>}
                     </div>
                   ))}
-                  {busy && <p className="justify-self-start rounded-lg border bg-card px-3 py-2 text-muted-foreground motion-safe:animate-pulse">Sprawdzam dane i piszę odpowiedź. {active?.id === "local" ? "Lokalny model może potrzebować kilku minut." : "To może potrwać minutę."}</p>}
+                  {busy && <p className="justify-self-start rounded-lg border bg-card px-3 py-2 text-muted-foreground motion-safe:animate-pulse">{t("chat.thinking")} {active?.id === "local" ? t("chat.slowLocal") : t("chat.slow")}</p>}
                 </div>
               )}
               <div ref={end} />
@@ -301,22 +294,22 @@ export function Chat({ tab, picks, stake, act }: Props) {
             e.preventDefault()
             send(text)
           }}>
-            <textarea ref={input} value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={4000} aria-label="Twoja wiadomość" placeholder="Napisz wiadomość. Enter wysyła."
+            <textarea ref={input} value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={4000} aria-label={t("chat.message")} placeholder={t("chat.placeholder")}
               onKeyDown={(e) => {
                 if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return
                 e.preventDefault()
                 send(text)
               }}
               className="min-w-0 flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50" />
-            <Button type="submit" size="lg" disabled={busy || !text.trim()} aria-label="Wyślij"><Send /></Button>
+            <Button type="submit" size="lg" disabled={busy || !text.trim()} aria-label={t("chat.send")}><Send /></Button>
           </form>
         )}
       </section>
       <button ref={opener} onClick={() => toggle(!open)} aria-expanded={open} aria-controls="czat"
         className={`fixed right-4 bottom-16 z-40 ${open ? "max-sm:hidden" : ""} flex h-13 items-center gap-2 rounded-full border-2 border-background bg-primary px-5 font-heading text-lg font-bold text-primary-foreground shadow-lg hover:brightness-110 sm:right-5 lg:bottom-5`}>
-        {open ? <X className="size-5" /> : <MessageCircle className="size-5" />} {open ? "Zamknij czat" : "Czat AI"}
-        {busy && !open && <span className="text-sm">pisze…</span>}
-        {unread && <span className="rounded-full bg-ticket px-2 text-sm text-ink">nowa odpowiedź</span>}
+        {open ? <X className="size-5" /> : <MessageCircle className="size-5" />} {open ? t("chat.close") : t("chat.title")}
+        {busy && !open && <span className="text-sm">{t("chat.writing")}</span>}
+        {unread && <span className="rounded-full bg-ticket px-2 text-sm text-ink">{t("chat.unread")}</span>}
       </button>
     </>
   )

@@ -12,8 +12,8 @@ Kolejność = priorytet. Ukończone rzeczy przenosimy do „Zrobione” z datą.
 
 ## Następne
 
-- [ ] **Historia:** kupony na papierze i prawdziwe, bilans, zmiany kursów między zbiórkami.
-- [ ] **Front, dalej:** pobieranie kuponów Strefy z przycisku, wykres bilansu.
+- [ ] **Historia:** kupony na papierze i prawdziwe, bilans.
+- [ ] **Front, dalej:** pobieranie kuponów Strefy z przycisku.
 - [ ] **Koszyk STS:** „Zagraj online” wypełnia kupon przez Playwright, zakład klika użytkownik (dziś: linki do meczów).
 
 ## Później
@@ -26,6 +26,12 @@ Kolejność = priorytet. Ukończone rzeczy przenosimy do „Zrobione” z datą.
 Do uzupełnienia po pierwszym etapie.
 
 ## Zrobione
+
+### 0.2.0
+
+- 2026-12-07: wersje językowe: polski, angielski i ukraiński z przełącznikiem w nagłówku; liczby, kwoty i daty w formacie wybranego języka; czat AI odpowiada w tym języku; nowy font Fira Sans.
+- 2026-12-07: wykres bilansu Twoich kuponów w Statystykach (razem, online, offline); przycisk „Odśwież dane” działa też z blokerem reklam.
+- 2026-12-04: historia kursów: kolumna „Zmiana” w zakładce Kursy i kolejne kursy po najechaniu myszką.
 
 ### 0.1.0
 

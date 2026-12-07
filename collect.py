@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS odds(
 CREATE TABLE IF NOT EXISTS sts_odds(
   ts TEXT, match_id TEXT REFERENCES matches(id), market TEXT, line TEXT, pick TEXT, odds REAL,
   PRIMARY KEY(ts, match_id, market, pick));
+CREATE INDEX IF NOT EXISTS sts_odds_match ON sts_odds(match_id, market, pick, ts);
 CREATE TABLE IF NOT EXISTS sts_checked(match_id TEXT PRIMARY KEY, ts TEXT);
 CREATE TABLE IF NOT EXISTS prosoccer(
   day TEXT, league TEXT, home TEXT, away TEXT, kickoff TEXT, match_id TEXT, ts TEXT,
@@ -510,7 +511,8 @@ def collect_sts_odds(db, ts):
 
 def refresh_odds(db, ids):
     """Sprawdza teraz w STS kursy kilku meczow (zwykle z kuponu). Zwraca id, ktorych nie udalo sie odczytac.
-    Nowe kursy zastepuja te z ostatniej zbiorki, a godzine sprawdzenia trzyma sts_checked."""
+    Nowe kursy zastepuja te z ostatniej zbiorki, a godzine sprawdzenia trzyma sts_checked.
+    ponytail: w historii kursu ginie przez to cena z samej zbiorki; osobna tabela zmian, gdyby zaczelo to przeszkadzac."""
     now = datetime.now(UTC)
     recent = {i for i, in db.execute("SELECT match_id FROM sts_checked WHERE ts > ?", (iso(now - timedelta(seconds=20)),))}
     todo = [m for m in load_matches(db) if m["id"] in ids and m["id"] not in recent and m["kickoff"] > now]

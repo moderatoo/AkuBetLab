@@ -26,7 +26,7 @@ SIM_WINDOW = timedelta(hours=24)  # okno doby: inaczej kolejne dni graja te same
 SIZES = {"rozsadny": 8, "odwazny": 12, "tasiemiec": 30}
 STRATEGIES = [k + suffix for k in SIZES for suffix in ("", " bez zrodel")] + ["popularne w strefie"]
 
-Leg = namedtuple("Leg", "match league kickoff name market pick odds p ps value src strefa za przeciw zulu ts", defaults=(None, None))  # ts: kiedy kurs pobrano z STS
+Leg = namedtuple("Leg", "match league kickoff name market pick odds p ps value src strefa za przeciw zulu ts first", defaults=(None, None, None))  # ts: kiedy kurs pobrano z STS, first: pierwszy znany kurs
 
 SCHEMA = """CREATE TABLE IF NOT EXISTS coupons(
   id INTEGER PRIMARY KEY, ts TEXT, style TEXT, target REAL, stake REAL, odds REAL, p REAL,
@@ -101,12 +101,24 @@ def opinions(p, ps, value, src, own, against, ps_yes=PS_YES, zulu=None):
     return za, przeciw
 
 
+def history(db, match, market, pick):
+    """Kolejne kursy STS na typ: pierwszy i kazda zmiana, z godzina zbiorki, ktora ja zobaczyla."""
+    out = []
+    for ts, odds in db.execute("SELECT ts, odds FROM sts_odds WHERE match_id = ? AND market = ? AND pick = ? ORDER BY ts", (match, market, pick)):
+        if not out or out[-1]["odds"] != odds:
+            out.append(dict(ts=ts, odds=odds))
+    return out
+
+
 def find_legs(db, now, only=()):
     """Wszystkie typy z ostatniej zbiorki z glosami zrodel, od najlepszej ceny. `only`: tylko te mecze."""
     strefa = {(m, k, t): n for m, k, t, n in db.execute(
         "SELECT match_id, market, pick, COUNT(DISTINCT number) FROM strefa_legs GROUP BY match_id, market, pick")}
     zulu = {(m, k): p / 100 for m, *ps in db.execute("SELECT match_id, p1, px, p2 FROM forecasts WHERE source = 'zulubet'")
             for k, p in zip("1X2", ps)}
+    first = {(m, k, t): odds for m, k, t, odds, _ in db.execute("""
+        SELECT s.match_id, s.market, s.pick, s.odds, MIN(s.ts) FROM sts_odds s JOIN matches m ON m.id = s.match_id
+        WHERE m.kickoff > ? GROUP BY 1, 2, 3 HAVING COUNT(*) > 1""", (iso(now),))}  # jedna zbiorka to jeszcze nie historia
     matches = {}
     for mid, league, kickoff, name, market, line, pick, odds, ts, *x in db.execute(f"""
         SELECT m.id, m.league, m.kickoff, m.home || ' - ' || m.away, s.market, s.line, s.pick, s.odds, MAX(s.ts, COALESCE(c.ts, s.ts)),
@@ -139,7 +151,7 @@ def find_legs(db, now, only=()):
                 z = zulu.get((head[0], pick)) if market == "Mecz" else None
                 legs.append(Leg(*head, market, pick, odds, p, s, p * odds, src, own,
                                 *opinions(p, s, p * odds, src, own, against,
-                                          PS_YES_DC if market == "Podwójna szansa" else PS_YES, z), z, ts))
+                                          PS_YES_DC if market == "Podwójna szansa" else PS_YES, z), z, ts, first.get((head[0], market, pick))))
     return sorted(legs, key=lambda x: -x.value)
 
 
@@ -229,11 +241,14 @@ def simulate(db, now, legs):
     return saved
 
 
-def simulation(db):
-    """Wyniki strategii: bilans i to, czego nalezalo oczekiwac z wyliczonych szans."""
+def simulation(db, mode="symulator", name=None):
+    """Bilans i to, czego nalezalo oczekiwac z wyliczonych szans: symulator po strategiach, inne tryby w calosci.
+    mode moze byc lista trybow liczonych razem pod nazwa name."""
+    modes = [mode] if isinstance(mode, str) else list(mode)
     scores, out = load_scores(db), {}
     for style, ts, stake, odds, p, legs, won, paid in db.execute("""SELECT style, ts, stake, odds, p, legs, won, paid
-            FROM coupons WHERE mode = 'symulator' ORDER BY ts, id"""):
+            FROM coupons WHERE mode IN (%s) ORDER BY ts, id""" % ",".join("?" * len(modes)), modes):
+        style = style if mode == "symulator" else name or mode
         s = out.setdefault(style, dict(style=style, coupons=0, settled=0, won=0, won_expected=0, staked=0,
                                        legs=0, legs_hit=0, legs_expected=0, points=[]))
         s["coupons"] += 1
@@ -250,7 +265,7 @@ def simulation(db):
             last = s["points"][-1] if s["points"] else dict(balance=0, expected=0)
             s["points"].append(dict(ts=ts, balance=last["balance"] + paid - stake,
                                     expected=last["expected"] + p * payout(odds, stake) - stake))
-    return [out[k] for k in STRATEGIES if k in out]
+    return [out[k] for k in STRATEGIES if k in out] if mode == "symulator" else list(out.values())
 
 
 def load_scores(db):

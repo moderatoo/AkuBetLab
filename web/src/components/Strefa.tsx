@@ -1,18 +1,19 @@
 import { useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { AddTop, FILTER, FilterCell, Market, Note, num, OddsButton, PickBox, SortHead, Title, type Slip } from "@/components/bits"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { edge, key, LEAGUES, odds, useApi, when, type StrefaRow } from "@/lib/api"
+import { edge, key, leagueName, marketName, odds, useApi, when, type StrefaRow } from "@/lib/api"
 
 import { clearFilters, isFiltered, setView, useView } from "@/lib/view"
 
 type Sort = "count" | "kickoff" | "value" | "odds"
 
 const price = (x: StrefaRow) => x.ours?.odds ?? x.odds
-const league = (x: StrefaRow) => (x.ours ? (LEAGUES[x.ours.league] ?? x.ours.league) : x.league)
+const league = (x: StrefaRow) => (x.ours ? leagueName(x.ours.league) : x.league)
 const COMPARE: Record<Sort, (a: StrefaRow, b: StrefaRow) => number> = {
   count: (a, b) => a.count - b.count,
   kickoff: (a, b) => a.kickoff.localeCompare(b.kickoff),
@@ -21,6 +22,7 @@ const COMPARE: Record<Sort, (a: StrefaRow, b: StrefaRow) => number> = {
 }
 
 export function Strefa({ slip }: { slip: Slip }) {
+  const { t } = useTranslation()
   const f = useView("strefa")
   const { desc, min, all } = f, sort = f.sort as Sort
   const { data, error } = useApi<{ total: number; rows: StrefaRow[] }>(`strefa?min_odds=${min}`)
@@ -47,73 +49,71 @@ export function Strefa({ slip }: { slip: Slip }) {
   const head = { sort, desc, click }
   return (
     <section>
-      <Title hint="Zaznacz typy, a trafią na żółty kupon. To, co powtarza się u innych graczy, pokazuje popularność, nie skuteczność.">
-        Strefa Inspiracji
-      </Title>
+      <Title hint={t("strefa.hint")}>{t("strefa.title")}</Title>
       <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          Kupony z kursem od
+          {t("strefa.minOdds")}
           {[2, 100, 1000].map((m) => (
             <Button key={m} variant={m === min ? "default" : "secondary"} aria-pressed={m === min} onClick={() => setView("strefa", { min: m })}>{m}</Button>
           ))}
-          {data && <span className="text-muted-foreground">w bazie: {data.total}</span>}
+          {data && <span className="text-muted-foreground">{t("strefa.total", { n: data.total })}</span>}
         </div>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={all} onChange={(e) => setView("strefa", { all: e.target.checked })} className="size-4 accent-primary" />
-          Pokaż też typy, których nie da się dodać
+          {t("strefa.showAll")}
         </label>
       </div>
-      {error ? <Note error>{error}</Note> : !data ? <Note>Wczytuję kupony…</Note> : !data.rows.length ? (
-        <Note>Brak kuponów z nadchodzącymi meczami. Pobiera je automat (zakładka Automaty), a na Macu i Linuksie przycisk „Odśwież dane”.</Note>
+      {error ? <Note error>{error}</Note> : !data ? <Note>{t("coupons.loading")}</Note> : !data.rows.length ? (
+        <Note>{t("strefa.empty")}</Note>
       ) : (
         <>
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <AddTop legs={rows.flatMap((x) => x.ours ?? [])} slip={slip} />
-            <span className="text-muted-foreground">Widać {Math.min(shown, rows.length)} z {rows.length}</span>
-            {isFiltered("strefa") && <Button variant="outline" onClick={() => clearFilters("strefa")}>Wyczyść filtry</Button>}
+            <span className="text-muted-foreground">{t("list.shown", { n: Math.min(shown, rows.length), of: rows.length })}</span>
+            {isFiltered("strefa") && <Button variant="outline" onClick={() => clearFilters("strefa")}>{t("list.reset")}</Button>}
           </div>
           <div className="overflow-x-auto rounded-lg border bg-card">
             <Table className="text-base">
               <TableHeader>
                 <TableRow className="border-b-0! hover:bg-transparent">
-                  <TableHead className="w-8"><span className="sr-only">Wybierz</span></TableHead>
-                  <SortHead id="count" {...head}>Ile kuponów</SortHead>
-                  <SortHead id="kickoff" {...head}>Mecz</SortHead>
-                  <TableHead>Typ</TableHead>
-                  <SortHead id="value" right {...head}>Cena</SortHead>
-                  <SortHead id="odds" right {...head}>Kurs</SortHead>
+                  <TableHead className="w-8"><span className="sr-only">{t("col.pick")}</span></TableHead>
+                  <SortHead id="count" {...head}>{t("strefa.count")}</SortHead>
+                  <SortHead id="kickoff" {...head}>{t("col.match")}</SortHead>
+                  <TableHead>{t("col.bet")}</TableHead>
+                  <SortHead id="value" right {...head}>{t("col.value")}</SortHead>
+                  <SortHead id="odds" right {...head}>{t("col.odds")}</SortHead>
                 </TableRow>
                 <TableRow className="hover:bg-transparent">
                   <TableHead />
                   <FilterCell>
-                    <Input aria-label="Najmniej kuponów" placeholder="od" inputMode="numeric" value={f.count} onChange={(e) => set("count")(e.target.value)} className={`${FILTER} w-20`} />
+                    <Input aria-label={t("strefa.minCount")} placeholder={t("filter.from")} inputMode="numeric" value={f.count} onChange={(e) => set("count")(e.target.value)} className={`${FILTER} w-20`} />
                   </FilterCell>
                   <FilterCell>
-                    <Input aria-label="Drużyna albo liga" placeholder="drużyna albo liga" value={f.text} onChange={(e) => set("text")(e.target.value)} className={`${FILTER} w-48`} />
+                    <Input aria-label={t("filter.text")} placeholder={t("filter.text")} value={f.text} onChange={(e) => set("text")(e.target.value)} className={`${FILTER} w-48`} />
                   </FilterCell>
                   <FilterCell>
                     <Select value={f.market} onValueChange={set("market")}>
-                      <SelectTrigger size="sm" aria-label="Rynek" className={`${FILTER} w-44 data-[size=sm]:h-8`}><SelectValue /></SelectTrigger>
+                      <SelectTrigger size="sm" aria-label={t("filter.market")} className={`${FILTER} w-44 data-[size=sm]:h-8`}><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">wszystkie rynki</SelectItem>
-                        {markets.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+                        <SelectItem value="all">{t("filter.allMarkets")}</SelectItem>
+                        {markets.map((m) => <SelectItem key={m} value={m}>{marketName(m)}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </FilterCell>
                   <FilterCell>
-                    <Input aria-label="Najniższa cena w procentach" placeholder="od %" value={f.value} onChange={(e) => set("value")(e.target.value)} className={`${FILTER} ml-auto block w-18 text-right`} />
+                    <Input aria-label={t("filter.minValue")} placeholder={t("filter.fromPct")} value={f.value} onChange={(e) => set("value")(e.target.value)} className={`${FILTER} ml-auto block w-18 text-right`} />
                   </FilterCell>
                   <FilterCell>
                     <div className="flex justify-end gap-1">
-                      <Input aria-label="Kurs od" placeholder="od" inputMode="decimal" value={f.lo} onChange={(e) => set("lo")(e.target.value)} className={`${FILTER} w-15 text-right`} />
-                      <Input aria-label="Kurs do" placeholder="do" inputMode="decimal" value={f.hi} onChange={(e) => set("hi")(e.target.value)} className={`${FILTER} w-15 text-right`} />
+                      <Input aria-label={t("filter.oddsFrom")} placeholder={t("filter.from")} inputMode="decimal" value={f.lo} onChange={(e) => set("lo")(e.target.value)} className={`${FILTER} w-15 text-right`} />
+                      <Input aria-label={t("filter.oddsTo")} placeholder={t("filter.to")} inputMode="decimal" value={f.hi} onChange={(e) => set("hi")(e.target.value)} className={`${FILTER} w-15 text-right`} />
                     </div>
                   </FilterCell>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {!rows.length && (
-                  <TableRow><TableCell colSpan={6} className="p-5 text-muted-foreground">Nic nie pasuje do filtrów.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={6} className="p-5 text-muted-foreground">{t("list.none")}</TableCell></TableRow>
                 )}
                 {rows.slice(0, shown).map((x) => {
                   const on = slip.has(key(x))
@@ -134,7 +134,7 @@ export function Strefa({ slip }: { slip: Slip }) {
                       </TableCell>
                       <TableCell className="max-w-80 whitespace-normal"><Market {...x} /></TableCell>
                       <TableCell className={`text-right ${x.ours && x.ours.value >= 1 ? "font-medium text-good" : ""}`}>
-                        {x.ours ? edge(x.ours.value) : <span className="text-muted-foreground">brak</span>}
+                        {x.ours ? edge(x.ours.value) : <span className="text-muted-foreground">{t("none")}</span>}
                       </TableCell>
                       <TableCell className="text-right">
                         {x.ours ? <OddsButton leg={x.ours} slip={slip} /> : <span className="pr-4 text-muted-foreground">{odds(x.odds)}</span>}
@@ -145,7 +145,7 @@ export function Strefa({ slip }: { slip: Slip }) {
               </TableBody>
             </Table>
           </div>
-          {shown < rows.length && <Button variant="outline" className="mt-3" onClick={() => setShown(shown + 100)}>Pokaż więcej</Button>}
+          {shown < rows.length && <Button variant="outline" className="mt-3" onClick={() => setShown(shown + 100)}>{t("list.more")}</Button>}
         </>
       )}
     </section>

@@ -1,0 +1,710 @@
+{
+  "lang": "Język",
+  "version": "wersja {{v}}",
+  "changelog": "Dziennik zmian",
+  "showSlip": "Pokaż kupon ({{n}})",
+  "theme": {
+    "light": "Jasny motyw",
+    "dark": "Ciemny motyw"
+  },
+  "tab": {
+    "kursy": "Kursy",
+    "ako": "AKO",
+    "strefa": "Strefa",
+    "kupony": "Kupony",
+    "symulator": "Symulator",
+    "statystyki": "Statystyki",
+    "automaty": "Automaty",
+    "pomoc": "Pomoc"
+  },
+  "status": {
+    "none": "Brak kursów",
+    "min": "{{n}} min",
+    "h": "{{n}} h",
+    "line": "Mecze: {{n}}, kursy sprzed {{age}}",
+    "stale": ", za stare"
+  },
+  "act": {
+    "view": "Otwarta zakładka {{tab}}",
+    "viewFiltered": "Otwarta zakładka {{tab}} z nowymi filtrami",
+    "slip_one": "Żółty kupon ułożony, {{count}} typ",
+    "slip_few": "Żółty kupon ułożony, {{count}} typy",
+    "slip_many": "Żółty kupon ułożony, {{count}} typów",
+    "slip_other": "Żółty kupon ułożony, typów: {{count}}",
+    "slipCleared": "Żółty kupon wyczyszczony",
+    "slipChanged": "AI zmieniło Twój żółty kupon",
+    "undo": "Cofnij",
+    "offline": "Kupon {{id}} zapisany offline",
+    "refresh": "Uruchomione pobieranie danych, potrwa kilka minut",
+    "settled_one": "Kupony rozliczone, w grze został {{count}}",
+    "settled_few": "Kupony rozliczone, w grze zostały {{count}}",
+    "settled_many": "Kupony rozliczone, w grze zostało {{count}}",
+    "settled_other": "Kupony rozliczone, w grze zostało: {{count}}",
+    "failed": "Nie udało się: {{msg}}"
+  },
+  "err": {
+    "offline": "Program nie odpowiada. Uruchom ponownie „AkuBetLab”.",
+    "input": "Sprawdź wpisane wartości. Najniższa stawka to 2 zł."
+  },
+  "fmt": {
+    "chance": "1 na {{n}}"
+  },
+  "market": {
+    "Mecz": "Mecz",
+    "Podwójna szansa": "Podwójna szansa",
+    "Liczba goli": "Liczba goli",
+    "Obie drużyny - strzelą gola": "Obie drużyny - strzelą gola",
+    "1. drużyna - strzeli gola": "1. drużyna - strzeli gola",
+    "2. drużyna - strzeli gola": "2. drużyna - strzeli gola",
+    "1. drużyna - liczba goli": "1. drużyna - liczba goli",
+    "2. drużyna - liczba goli": "2. drużyna - liczba goli"
+  },
+  "pick": {
+    "tak": "tak",
+    "nie": "nie"
+  },
+  "style": {
+    "rozsadny": "rozsądny",
+    "odwazny": "odważny",
+    "tasiemiec": "tasiemiec",
+    "wlasny": "własny",
+    "rozsadny bez zrodel": "rozsądny bez źródeł",
+    "odwazny bez zrodel": "odważny bez źródeł",
+    "tasiemiec bez zrodel": "tasiemiec bez źródeł",
+    "popularne w strefie": "popularne w Strefie",
+    "razem": "online i offline razem",
+    "online": "kupony online",
+    "offline": "kupony offline"
+  },
+  "none": "brak",
+  "league": {
+    "SC0": "Szkocja",
+    "B1": "Belgia",
+    "P1": "Portugalia",
+    "T1": "Turcja",
+    "G1": "Grecja"
+  },
+  "refresh": {
+    "button": "Odśwież dane",
+    "running": "Pobieram dane, krok {{n}} z {{of}}",
+    "done": "Dane odświeżone",
+    "partial": "Dane odświeżone, ale nie udało się: {{list}}"
+  },
+  "age": {
+    "unknown": "Nie wiadomo, z kiedy jest ten kurs.",
+    "now": "przed chwilą",
+    "min": "{{m}} min temu",
+    "hmin": "{{h}} h {{m}} min temu",
+    "fresh": "Kurs aktualny",
+    "maybe": "Kurs mógł się już zmienić",
+    "old": "Kurs za stary",
+    "from": "Pobrany z STS: {{when}}, {{ago}}.",
+    "recheck": "Na żółtym kuponie program sprawdzi go ponownie."
+  },
+  "history": {
+    "title": "Jak zmieniał się kurs",
+    "earlier": "Wcześniejsze zmiany: {{n}}"
+  },
+  "slip": {
+    "addLabel": "Dodaj do kuponu: {{name}}, {{leg}}, kurs {{odds}}",
+    "removeLabel": "Usuń z kuponu: {{name}}, {{leg}}, kurs {{odds}}"
+  },
+  "addTop": {
+    "button": "Dodaj pierwsze",
+    "label": "Ile typów dodać z listy",
+    "suffix": "z listy"
+  },
+  "odds": {
+    "title": "Ciekawe kursy",
+    "hint": "Zaznacz typy, a trafią na żółty kupon. Cena mówi, o ile STS płaci powyżej (+) lub poniżej (−) uczciwego kursu. Plus może pojawić się tylko tam, gdzie mamy kursy rynkowe do porównania.",
+    "loading": "Liczę szanse dla wszystkich kursów…",
+    "empty": "Brak nadchodzących meczów. Kliknij „Odśwież dane” u góry strony.",
+    "new": "nowy",
+    "same": "bez zmian",
+    "from": "z {{odds}}",
+    "byMarket": "wg rynku",
+    "by": "wg {{src}}"
+  },
+  "list": {
+    "shown": "Widać {{n}} z {{of}}",
+    "reset": "Przywróć filtry",
+    "none": "Nic nie pasuje do filtrów.",
+    "more": "Pokaż więcej"
+  },
+  "col": {
+    "pick": "Wybierz",
+    "match": "Mecz",
+    "bet": "Typ",
+    "chance": "Szansa",
+    "value": "Cena",
+    "change": "Zmiana",
+    "odds": "Kurs"
+  },
+  "filter": {
+    "text": "drużyna albo liga",
+    "league": "Liga",
+    "allLeagues": "wszystkie ligi",
+    "market": "Rynek",
+    "allMarkets": "wszystkie rynki",
+    "minChance": "Najniższa szansa w procentach",
+    "minProsoccer": "Najniższa szansa według ProSoccer w procentach",
+    "minValue": "Najniższa cena w procentach",
+    "fromPct": "od %",
+    "oddsFrom": "Kurs od",
+    "oddsTo": "Kurs do",
+    "from": "od",
+    "to": "do"
+  },
+  "coupons": {
+    "balanceLine": "rozliczone {{done}} z {{all}}, trafione {{won}}, bilans",
+    "scoreHint": "Wpisz wynik po 90 minutach, np. 2:1",
+    "scorePlaceholder": "np. 2:1",
+    "scoreLabel": "Wynik po 90 minutach: {{name}}",
+    "saveScore": "Zapisz wynik",
+    "void": "Mecz się nie odbył",
+    "unvoidLabel": "Cofnij: nie odbył się",
+    "unvoided": "Cofnięte, mecz znów czeka na wynik",
+    "voided": "{{name}}: kurs {{odds}} na wszystkich kuponach",
+    "delete": "Usuń kupon",
+    "deleteAsk": "Usunąć kupon {{id}} z historii i bilansu? Tego nie da się cofnąć.",
+    "deleted": "Kupon {{id}} usunięty",
+    "deleteYes": "Usuń",
+    "keep": "Zostaw",
+    "title": "Kupon {{id}}",
+    "state": {
+      "open": "w grze",
+      "won": "wygrany",
+      "lost": "przegrany"
+    },
+    "states": {
+      "all": "Wszystkie",
+      "open": "W grze",
+      "won": "Wygrane",
+      "lost": "Przegrane"
+    },
+    "placed": "zawarty {{when}}",
+    "picks": "Zdarzeń: {{n}}, kurs {{odds}}",
+    "hits": "trafione {{n}} z {{of}} rozegranych",
+    "chance": "szansa {{chance}}",
+    "to": "na",
+    "leg": {
+      "void": "nie odbył się",
+      "waiting": "czeka na wynik",
+      "hit": "trafiony",
+      "miss": "nietrafiony",
+      "voidNote": "nie odbył się, liczy się kurs {{odds}}",
+      "score": "wynik {{score}}"
+    },
+    "openSts": "Otwórz w STS",
+    "sorts": {
+      "ts": "data zawarcia",
+      "end": "ostatni mecz",
+      "stake": "stawka",
+      "win": "możliwa wygrana",
+      "odds": "kurs",
+      "p": "szansa",
+      "picks": "liczba zdarzeń"
+    },
+    "sum": {
+      "count": "Kupony na liście",
+      "staked": "Włożone",
+      "open": "W grze",
+      "toWin": "do wygrania",
+      "won": "Trafione",
+      "paid": "Wróciło",
+      "balance": "Bilans rozliczonych"
+    },
+    "of": "{{n}} z {{of}}",
+    "stateLabel": "Stan kuponu",
+    "modeLabel": "Online czy offline",
+    "bothModes": "online i offline",
+    "styleLabel": "Rodzaj kuponu",
+    "allStyles": "wszystkie rodzaje",
+    "searchLabel": "Drużyna albo numer kuponu",
+    "search": "drużyna albo numer",
+    "sort": "Sortuj",
+    "sortBy": "Sortuj według",
+    "desc": "malejąco",
+    "asc": "rosnąco",
+    "none": "Żaden kupon nie pasuje do filtrów.",
+    "allSettled": "Wszystkie kupony rozliczone",
+    "hint": "Online to kupony, które stawiasz sam w STS. Offline są tylko na papierze. „Odśwież dane” pobiera też wyniki i rozlicza kupony.",
+    "loading": "Wczytuję kupony…",
+    "empty": "Nie ma jeszcze żadnego kuponu. Wybierz propozycję w zakładce AKO i kliknij „Zagraj offline” albo „Zagraj online”.",
+    "settle": "Rozlicz kupony"
+  },
+  "auto": {
+    "on": "Włączone",
+    "off": "Wyłączone",
+    "next": "Następne uruchomienie",
+    "nextOff": "brak, automat jest wyłączony",
+    "nextNone": "brak, nie ma automatu",
+    "running": "Właśnie pobiera dane.",
+    "never": "Automat jeszcze nie pobierał danych na tym komputerze.",
+    "last": "Ostatnie",
+    "interrupted": "przerwane przed końcem",
+    "failed": "nie udało się: {{list}}",
+    "ok": "bez błędów",
+    "saved": "Ustawienia zapisane",
+    "created": "Automat założony i włączony",
+    "removed": "Automat usunięty z Windows",
+    "hint": "Co program robi sam, bez klikania. Prawdziwego zakładu w STS nie stawia nigdy.",
+    "loading": "Sprawdzam harmonogram…",
+    "collect": "Pobieranie danych",
+    "windowsOnly": "Automat działa na razie tylko na Windows. Tutaj klikaj „Odśwież dane” u góry strony. Pobiera to wszystko, także kupony ze Strefy.",
+    "missing": "Na tym komputerze nie ma automatu. Po założeniu Windows sam codziennie pobierze kursy, wyniki, prognozy i kupony ze Strefy, nawet gdy ten program jest zamknięty. Godziny ustawisz zaraz potem.",
+    "creating": "Zakładam…",
+    "create": "Załóż automat",
+    "collectInfo": "Ten automat ściąga kursy, wyniki, prognozy i kupony ze Strefy. Uruchamia go Harmonogram zadań Windows (zadanie „akubetlab”), więc działa także wtedy, gdy ten program jest zamknięty.",
+    "daily": "Codziennie o godzinie",
+    "hour": "Godzina {{n}}",
+    "removeHour": "Usuń godzinę {{time}}",
+    "addHour": "Dodaj godzinę",
+    "hoursInfo": "Najwyżej 6 razy dziennie. Musisz być zalogowany w Windows. Gdy komputer jest wtedy wyłączony, dane pobiorą się po włączeniu. Godziny dotyczą tylko tego komputera.",
+    "strefa": "Nowe kupony ze Strefy za każdym razem",
+    "strefaHint": "Od 0 do 100, a 0 wyłącza. Jeden kupon trwa 3 sekundy, żeby STS nas nie zablokował.",
+    "remove": "Usuń automat z Windows",
+    "removeAsk": "Usunąć automat? Zebrane dane i kupony zostaną, a automat można założyć ponownie.",
+    "simInfo": "Po każdym pobraniu danych, także z przycisku „Odśwież dane”, gra na papierze i rozlicza kupony.",
+    "coupons": "Kupony na strategię dziennie",
+    "couponsHint": "Od 1 do 5. Każdy kolejny ma inne mecze, więc słabsze typy.",
+    "stake": "Stawka na kupon w zł",
+    "stakeHint": "Od 2 zł. Dotyczy tylko nowych kuponów.",
+    "strategies": "Strategie, które grają",
+    "strategyOff": "Wyłączona strategia zachowuje dotychczasowe kupony i wyniki.",
+    "saving": "Zapisuję…",
+    "save": "Zapisz ustawienia",
+    "revert": "Cofnij zmiany",
+    "unsaved": "Masz niezapisane zmiany."
+  },
+  "sim": {
+    "chartLabel": "{{name}}: bilans {{balance}}, oczekiwany {{expected}}, kuponów {{n}}",
+    "point": "Kupon {{n}}, {{day}}: bilans {{balance}}, oczekiwany {{expected}}",
+    "waiting": "Czeka na pierwsze wyniki.",
+    "settled": "Kupony rozliczone",
+    "won": "Kupony trafione",
+    "legs": "Typy trafione",
+    "ofLegs": "z {{n}}",
+    "expected": "oczekiwane {{x}}",
+    "legendBalance": "bilans w zł",
+    "legendExpected": "bilans oczekiwany z wyliczonych szans",
+    "hint": "Po pobraniu danych każda strategia gra na papierze, tylko z meczów z najbliższej doby. Liczbę kuponów i stawkę ustawisz w zakładce Automaty. O jakości typów najszybciej mówi wiersz „Typy trafione”, bo pojedyncza wygrana potrafi zmienić cały bilans.",
+    "loading": "Liczę wyniki strategii…",
+    "empty": "Nie ma jeszcze kuponów symulatora. Sprawdź w zakładce Automaty, czy jest włączony, i kliknij „Odśwież dane”. Jeśli w najbliższej dobie jest mniej niż 4 pasujące mecze, strategia w tym dniu nie gra.",
+    "coupons": "Kupony symulatora"
+  },
+  "src": {
+    "ProSoccer": "ProSoccer",
+    "Zulubet": "Zulubet",
+    "Statarea": "Statarea",
+    "Strefa": "Strefa",
+    "cena": "cena",
+    "bez poparcia": "bez poparcia",
+    "ze sprzeciwem": "ze sprzeciwem",
+    "wszystkie": "wszystkie",
+    "rynek": "rynek"
+  },
+  "stats": {
+    "openFor": "{{n}} za {{stake}}",
+    "mode": {
+      "online": "Online",
+      "offline": "Offline",
+      "symulator": "Symulator"
+    },
+    "kind": {
+      "recznie": "dobrane ręcznie",
+      "propozycja": "z propozycji AKO",
+      "automat": "automat"
+    },
+    "realTotal": "Razem online",
+    "paperTotal": "Razem na papierze",
+    "col": {
+      "coupons": "Kupony",
+      "played": "Zagrane",
+      "staked": "Włożone",
+      "open": "W grze",
+      "won": "Trafione",
+      "expected": "Oczekiwane",
+      "paid": "Wróciło",
+      "balance": "Bilans",
+      "return": "Zwrot",
+      "source": "Źródło",
+      "matches": "Mecze",
+      "agree": "Zgodne z kursami",
+      "sourceHits": "Trafia źródło",
+      "oddsHit": "Trafiają kursy",
+      "support": "Poparcie",
+      "picks": "Typy",
+      "share": "Udział",
+      "market": "Rynek"
+    },
+    "openWin": "Kupony w grze mogą jeszcze dać najwyżej {{win}}. Przegrane o jeden typ: {{near}}.",
+    "hint": "Przy małej liczbie wyników procenty niewiele znaczą. Wnioski wyciągaj dopiero po co najmniej 100 rozegranych typach.",
+    "loading": "Liczę statystyki…",
+    "money": "Kupony i pieniądze",
+    "moneyHint": "Online to prawdziwe pieniądze. Offline i symulator pokazują, ile wyszłoby na papierze. Bilans i zwrot liczą tylko rozliczone kupony, po podatku.",
+    "noCoupons": "Nie ma jeszcze żadnego kuponu.",
+    "chart": "Bilans w czasie",
+    "chartHint": "Po każdym rozliczonym kuponie, po podatku. Przerywana linia pokazuje, ile wyszłoby średnio przy wyliczonych szansach.",
+    "which": "Które kupony",
+    "show": {
+      "razem": "Razem",
+      "online": "Online",
+      "offline": "Offline"
+    },
+    "sources": "Trafność źródeł",
+    "sourcesHint": "Porównujemy, kogo źródło uważa za faworyta meczu (1, X albo 2), z faworytem według kursów STS, na tych samych meczach. Źródło coś wnosi dopiero wtedy, gdy trafia częściej niż kursy.",
+    "votes": "Nasze typy a poparcie źródeł",
+    "votesHint": "Typy ze wszystkich kuponów, każdy liczony raz. Jeden typ może mieć poparcie kilku źródeł.",
+    "markets": "Nasze typy według rynku",
+    "marketsHint": "„Oczekiwane” to średnia szansa wyliczona z kursów. Trafione powinny być blisko niej.",
+    "data": "Zebrane dane",
+    "since": "Od {{date}}.",
+    "collected": {
+      "runs": "Pobrania kursów",
+      "matches": "Mecze",
+      "odds": "Kursy STS",
+      "market": "Zapisy kursów rynkowych",
+      "scores": "Mecze z wynikiem",
+      "prosoccer": "Prognozy ProSoccer",
+      "zulubet": "Prognozy Zulubet",
+      "statarea": "Prognozy Statarea",
+      "strefa": "Kupony ze Strefy",
+      "strefa_legs": "Typy z tych kuponów",
+      "mb": "Rozmiar bazy w MB"
+    }
+  },
+  "strefa": {
+    "title": "Strefa Inspiracji",
+    "hint": "Zaznacz typy, a trafią na żółty kupon. To, co powtarza się u innych graczy, pokazuje popularność, nie skuteczność.",
+    "minOdds": "Kupony z kursem od",
+    "total": "w bazie: {{n}}",
+    "showAll": "Pokaż też typy, których nie da się dodać",
+    "empty": "Brak kuponów z nadchodzącymi meczami. Pobiera je automat (zakładka Automaty), a na Macu i Linuksie przycisk „Odśwież dane”.",
+    "count": "Ile kuponów",
+    "minCount": "Najmniej kuponów"
+  },
+  "ako": {
+    "title": "Propozycje AKO",
+    "hint": "Na listę wchodzi typ z szansą od {{p}} i kursem od {{odds}}, który popierają co najmniej dwa źródła i żadne się nie sprzeciwia. Zulubet może tylko odrzucić typ, a publikuje prognozy dopiero około dnia meczu. Newsów i składów jeszcze nie sprawdzamy.",
+    "loading": "Zbieram głosy źródeł…",
+    "empty": "Za mało typów ze zgodą źródeł. Brakuje pewnie kuponów graczy. Pobiera je automat (zakładka Automaty), a na Macu i Linuksie przycisk „Odśwież dane”.",
+    "fromOdds": "z kursów {{p}}",
+    "strefa": "kupony ze Strefy: {{n}}",
+    "value": "STS płaci więcej niż rynek",
+    "only": "{{src}} daje tylko {{p}}",
+    "strefaAgainst": "gracze ze Strefy częściej stawiają odwrotnie",
+    "rejected": "Odrzucone przez sprzeciw źródła: {{n}}",
+    "style": {
+      "rozsadny": "Rozsądny",
+      "odwazny": "Odważny",
+      "tasiemiec": "Tasiemiec"
+    },
+    "about": {
+      "rozsadny": "Najpewniejsze typy, najkrótszy kupon.",
+      "odwazny": "Ta sama lista, kilka typów dalej.",
+      "tasiemiec": "Wszystko, co ma zgodę źródeł."
+    },
+    "allRemoved": "Usunięto wszystkie typy.",
+    "win": "wygrana",
+    "avg": "Średnio wraca {{avg}}.",
+    "restore": "Przywróć usunięte ({{n}})",
+    "removeLabel": "Usuń z propozycji: {{name}}"
+  },
+  "ticket": {
+    "title": "Twój kupon",
+    "clear": "Wyczyść",
+    "empty": "Zaznacz typy w zakładce Kursy albo Strefa, żeby ułożyć własny kupon. Gotowe propozycje zagrasz prosto z zakładki AKO.",
+    "remove": "Usuń {{name}}",
+    "checkFailed": "Nie udało się sprawdzić kursów w STS.",
+    "oddsFrom": "Kursy z",
+    "every": "sprawdzam co {{s}} s",
+    "checking": "Sprawdzam kursy…",
+    "checkNow": "Sprawdź teraz",
+    "picks": "Zdarzeń",
+    "odds": "Kurs łączny",
+    "avg": "Średnio wraca",
+    "win": "Wygrana po podatku"
+  },
+  "play": {
+    "gone": "kurs niedostępny",
+    "changed": "Kursy się zmieniły",
+    "more": " i {{n}} innych",
+    "notSaved": "Kupon nie jest jeszcze zapisany. Sprawdź nowe kursy i kliknij ponownie.",
+    "partial": "Nie udało się sprawdzić wszystkich kursów w STS. Zapisuję ostatnie znane.",
+    "savedOnline": "Kupon {{id}} zapisany. Teraz postaw go w STS.",
+    "saved": "Zapisany w zakładce Kupony",
+    "online": "Zagraj online",
+    "offline": "Zagraj offline",
+    "stake": "Stawka w zł"
+  },
+  "chat": {
+    "idea1": "Co ciekawego jest dziś do zagrania?",
+    "idea2": "Złóż mi rozsądny kupon za 2 zł na najbliższą dobę i wyjaśnij wybór.",
+    "idea3": "Jak idą moje kupony i co najczęściej je psuje?",
+    "idea4": "Pokaż mecze z najwyższą szansą i kursem od 1,40.",
+    "modelSaved": "Model zapisany",
+    "model": "Model",
+    "saveModel": "Zapisz model",
+    "models": "Do wyboru: {{n}}. Wyczyść pole, żeby zobaczyć listę.",
+    "needsTools": "Model musi obsługiwać narzędzia (tools).",
+    "stronger": "Mocniejszy model odpowiada lepiej, ale kosztuje więcej.",
+    "loadingModels": "Pobieram listę modeli…",
+    "connection": "Połączenie z AI",
+    "connectionInfo": "Wybierz firmę i wklej jej klucz API albo podłącz model działający na Twoim komputerze. Możesz zapisać kilka połączeń, a czat używa zawsze jednego. Za odpowiedzi firmy płacisz według jej cennika, dlatego ustaw na jej stronie miesięczny limit wydatków.",
+    "provider": "Firma",
+    "saved": "zapisane",
+    "inUse": "Czat używa tego połączenia",
+    "nowUsing": "Czat używa teraz: {{name}}",
+    "use": "Używaj tego połączenia",
+    "removed": "Połączenie usunięte",
+    "removeConn": "Usuń połączenie",
+    "removeKey": "Usuń klucz",
+    "connOk": "Połączenie działa i jest zapisane",
+    "keyOk": "Klucz działa i jest zapisany",
+    "url": "Adres programu z modelem",
+    "urlInfo": "Ollama: http://localhost:11434, LM Studio: http://localhost:1234. Inny komputer w domu: jego adres IP, np. http://192.168.1.20:1234. Adresy z internetu są zablokowane.",
+    "keyLocal": "Klucz (zwykle pusty)",
+    "keyNew": "Nowy klucz API (zastąpi zapisany)",
+    "key": "Klucz API",
+    "checking": "Sprawdzam…",
+    "checkSave": "Sprawdź i zapisz",
+    "whereKey": "Skąd wziąć klucz",
+    "newTab": "(nowa karta)",
+    "localInfo": "Rozmowa i dane nie wychodzą do internetu i nic nie kosztują. Odpowiedzi są wolniejsze i słabsze niż z dużych płatnych modeli, więc sprawdzaj liczby na stronie.",
+    "keyInfo": "Klucz chroni system operacyjny i zna go tylko to konto na tym komputerze. Nie trafia do bazy, OneDrive ani repozytorium.",
+    "tokens": "{{model}}, tokeny: {{inp}} przeczytane, {{out}} napisane",
+    "title": "Czat AI",
+    "new": "Nowa rozmowa",
+    "settings": "Ustawienia AI",
+    "close": "Zamknij czat",
+    "connecting": "Sprawdzam połączenie…",
+    "intro": "Zapytaj o mecze, kupony i statystyki albo poproś o filtr, kupon lub odświeżenie danych. Nie znam wiadomości z internetu i mogę się mylić. Zakład w STS zawsze stawiasz sam.",
+    "you": "Ty:",
+    "thinking": "Sprawdzam dane i piszę odpowiedź.",
+    "slowLocal": "Lokalny model może potrzebować kilku minut.",
+    "slow": "To może potrwać minutę.",
+    "message": "Twoja wiadomość",
+    "placeholder": "Napisz wiadomość. Enter wysyła.",
+    "send": "Wyślij",
+    "writing": "pisze…",
+    "unread": "nowa odpowiedź"
+  },
+  "help": {
+    "hint": "Jak działa AkuBetLab, skąd bierze dane i co się ostatnio zmieniło.",
+    "toc": "Spis treści",
+    "version": "Wersja {{v}}",
+    "changesPl": "Dziennik zmian jest prowadzony po polsku.",
+    "titles": {
+      "start": "Od czego zacząć",
+      "uruchamianie": "Uruchamianie i ustawienia",
+      "czat": "Czat AI",
+      "zakladki": "Zakładki",
+      "droga": "Droga danych",
+      "zrodla": "Źródła",
+      "typy": "Wybór typów",
+      "slowa": "Co znaczą liczby",
+      "pliki": "Pliki i kłopoty",
+      "zmiany": "Dziennik zmian"
+    },
+    "start": [
+      "Sprawdź na górze wiek kursów. Po 12 godzinach są za stare i wtedy kliknij „Odśwież dane”. Wiek pojedynczego kursu zobaczysz, gdy zatrzymasz na nim myszkę.",
+      "Kursy na żółtym kuponie program sprawdza w STS sam co 30 sekund i jeszcze raz po kliknięciu „Zagraj”. Gdy któryś się zmieni, najpierw Ci to pokaże.",
+      "Weź propozycję z zakładki AKO albo zaznacz własne typy w Kursach lub Strefie.",
+      "Ustaw stawkę i wybierz „Zagraj offline”, jeśli chcesz tylko sprawdzić pomysł.",
+      "„Zagraj online” zapisuje kupon i pokazuje linki do meczów. Zakład w STS stawiasz sam.",
+      "Wyniki wpadają przy kolejnym pobraniu danych, a kupony rozliczają się same."
+    ],
+    "run": [
+      "Kliknij dwa razy „AkuBetLab” w folderze programu. Pierwsze uruchomienie może trwać dłużej.",
+      "Strona otworzy się sama. Czarne okno zostaw otwarte, bo jego zamknięcie wyłącza program.",
+      "W zakładce Automaty załóż automat i ustaw godziny. Dane będą się pobierać także przy zamkniętym programie.",
+      "Kliknij „Czat AI” w prawym dolnym rogu i wklej klucz API wybranej firmy, jeśli chcesz rozmawiać z AI. Reszta programu działa bez niego.",
+      "Język zmienisz przełącznikiem w nagłówku strony. Czat AI odpowiada w wybranym języku."
+    ],
+    "chat": {
+      "intro": "Okno otwierasz i zamykasz przyciskiem w prawym dolnym rogu, na każdej zakładce. Na komputerze możesz je przesunąć, łapiąc za górny pasek. AI widzi otwartą zakładkę, jej filtry i żółty kupon. Możesz poprosić na przykład:",
+      "examples": [
+        "„Pokaż mecze Bundesligi z szansą od 65%”. Ustawi filtry w zakładce Kursy.",
+        "„Ułóż kupon z 5 typów za 2 zł” albo „wyrzuć z kuponu Bolognę”. Zmieni żółty kupon, a zmianę możesz cofnąć.",
+        "„Zapisz go offline”. Kupon trafi do historii na papierze.",
+        "„Pokaż tylko przegrane kupony”, „odśwież dane”, „rozlicz kupony”."
+      ],
+      "local": "Zamiast płatnej firmy możesz podłączyć model z własnego komputera: w ustawieniach czatu wybierz „Lokalny model”. Potrzebny jest program Ollama albo LM Studio i model z obsługą narzędzi (tools). Ustaw w tym programie kontekst co najmniej 16 tysięcy tokenów, bo inaczej model gubi część danych.",
+      "limits": "AI nie gra online, nie kasuje kuponów i nie zmienia automatów ani kluczy."
+    },
+    "tabs": [
+      [
+        "Kursy",
+        "Wszystkie typy z najbliższych meczów. Filtrujesz, sortujesz i zaznaczasz na żółty kupon."
+      ],
+      [
+        "AKO",
+        "Gotowe propozycje: rozsądny (do 8 typów), odważny (do 12) i tasiemiec (do 30). Możesz usunąć typ i zmienić stawkę."
+      ],
+      [
+        "Strefa",
+        "Typy, które powtarzają się w kuponach innych graczy STS."
+      ],
+      [
+        "Kupony",
+        "Twoja historia, osobno online i offline, z bilansem."
+      ],
+      [
+        "Symulator",
+        "Kupony, które program sam gra na papierze, żeby porównać strategie."
+      ],
+      [
+        "Statystyki",
+        "Pieniądze i trafienia według rodzaju kuponu, bilans w czasie, trafność źródeł i ilość zebranych danych."
+      ],
+      [
+        "Automaty",
+        "Godziny pobierania danych i ustawienia symulatora."
+      ]
+    ],
+    "flow": [
+      [
+        "Start",
+        "Harmonogram zadań Windows uruchamia pobieranie o godzinach z zakładki Automaty. To samo, ale bez nowych kuponów ze Strefy, robi „Odśwież dane”."
+      ],
+      [
+        "Pobieranie",
+        "Program pyta po kolei źródła z tabeli niżej. Awaria jednego nie zatrzymuje reszty."
+      ],
+      [
+        "Łączenie",
+        "Ten sam mecz nazywa się wszędzie inaczej, więc program łączy go po drużynach i godzinie. Niepewne pary pomija."
+      ],
+      [
+        "Ocena",
+        "Każdy typ dostaje szansę z kursów i głosy źródeł."
+      ],
+      [
+        "Kupony",
+        "Z najlepszych typów powstają propozycje AKO i kupony symulatora."
+      ],
+      [
+        "Rozliczenie",
+        "Wyniki po 90 minutach zamykają kupony. Jeden nietrafiony typ przegrywa cały kupon."
+      ]
+    ],
+    "sources": {
+      "head": [
+        "Skąd",
+        "Co bierzemy",
+        "Na co to wpływa"
+      ],
+      "rows": [
+        [
+          "STS",
+          "mecze, kursy, popularne typy",
+          "Kurs na kuponie. Gdy nie ma kursów rynkowych, także szansa."
+        ],
+        [
+          "Strefa Inspiracji STS",
+          "kupony graczy, bez danych osób",
+          "Głos za, gdy typ jest na co najmniej 2 kuponach. Głos przeciw, gdy częściej grany jest typ przeciwny."
+        ],
+        [
+          "football-data.co.uk",
+          "średnie kursy wielu bukmacherów",
+          "Szansa dla wyniku meczu, podwójnej szansy i 2,5 gola. Głos „cena”, gdy STS płaci więcej, niż wynika z rynku."
+        ],
+        [
+          "ProSoccer",
+          "prognozy w procentach i wyniki meczów",
+          "Głos za albo przeciw. Wyniki rozliczają kupony."
+        ],
+        [
+          "Zulubet",
+          "prognozy wyniku meczu",
+          "Tylko głos przeciw."
+        ],
+        [
+          "Statarea",
+          "prognozy w procentach i wyniki meczów",
+          "Prognozy na razie na próbę, bez wpływu na typy. Wyniki rozliczają mecze, których nie ma ProSoccer."
+        ]
+      ],
+      "note": "Program nie loguje się na Twoje konto STS. AI działa tylko w czacie i nie wpływa na szanse ani propozycje. Pytając ją, wysyłasz wybranej firmie rozmowę oraz dane potrzebne do odpowiedzi, także swoje kupony."
+    },
+    "picks": {
+      "intro": "Typ trafia do propozycji AKO, gdy spełnia wszystkie warunki:",
+      "rules": [
+        "szansa co najmniej 60% i kurs co najmniej 1,30,",
+        "co najmniej 2 głosy za spośród: ProSoccer, Strefa, cena,",
+        "żadnego głosu przeciw,",
+        "tylko jeden typ z meczu i nigdy „12”, czyli „nie będzie remisu”."
+      ],
+      "outro": "Strategie „bez źródeł” w symulatorze pomijają głosy i biorą po prostu najbardziej prawdopodobne typy. Dzięki temu zobaczysz, czy zgoda źródeł naprawdę coś daje. Na danych historycznych prognozy ProSoccer nie poprawiały trafności ponad to, co mówią kursy."
+    },
+    "words": [
+      [
+        "Szansa",
+        "Wyliczona z kursów po odjęciu marży bukmachera. Głosy źródeł jej nie zmieniają."
+      ],
+      [
+        "Cena",
+        "O ile kurs STS jest lepszy albo gorszy od uczciwego. Minus oznacza, że w długim okresie tracisz. Zwykle jest minus."
+      ],
+      [
+        "Zmiana",
+        "O ile kurs STS wzrósł albo spadł od pierwszego, który zapisał program. Spadek znaczy, że bukmacher uważa typ za bardziej prawdopodobny niż wcześniej. Szansa już to uwzględnia, więc nie jest to osobna wskazówka, co grać. Kolejne kursy widać po najechaniu myszką na kurs."
+      ],
+      [
+        "Średnio wraca",
+        "Ile średnio wraca z kuponu po podatku, gdyby zagrać go bardzo wiele razy."
+      ],
+      [
+        "Wygrana po podatku",
+        "Od stawki odchodzi 12% podatku, a gdy wygrana przekracza 2280 zł, jeszcze 10% z całości."
+      ],
+      [
+        "Online i offline",
+        "Online stawiasz sam w STS, a tu tylko zapisujesz. Offline jest na papierze, bez pieniędzy."
+      ]
+    ],
+    "files": [
+      [
+        "Strona się nie otwiera",
+        "Uruchom „AkuBetLab” w folderze programu. Adres to http://127.0.0.1:8765, tylko na tym komputerze."
+      ],
+      [
+        "Baza",
+        "akubetlab.db w folderze danych programu. Nie używaj jednej bazy na dwóch komputerach naraz."
+      ],
+      [
+        "Pobieranie z błędem",
+        "Zwykle wystarczy spróbować później. Szczegóły: %LOCALAPPDATA%\\akubetlab, pliki harmonogram.log i collect.log."
+      ],
+      [
+        "Brak wyniku meczu",
+        "Zdarza się w pucharach, gdy mogła być dogrywka. Po meczu w kuponie pojawi się pole, w które wpiszesz wynik po 90 minutach."
+      ],
+      [
+        "Symulator nie zagrał",
+        "W najbliższej dobie było za mało pasujących meczów albo są już na wcześniejszym kuponie tej strategii."
+      ],
+      [
+        "Przycisk „Odśwież dane” nie działa",
+        "Komunikat „Program nie odpowiada” mimo działającego programu zwykle oznacza bloker reklam w przeglądarce. Wyłącz go dla adresu 127.0.0.1."
+      ]
+    ]
+  },
+  "step": {
+    "mecze STS": "mecze STS",
+    "Strefa Inspiracji": "Strefa Inspiracji",
+    "rynek": "rynek",
+    "ProSoccer": "ProSoccer",
+    "Zulubet": "Zulubet",
+    "Statarea": "Statarea",
+    "kursy STS": "kursy STS",
+    "wyniki": "wyniki",
+    "kupony": "kupony",
+    "symulator": "symulator",
+    "STS": "STS",
+    "kupony ze Strefy": "kupony ze Strefy",
+    "zbieranie": "zbieranie"
+  }
+}

@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { announceFresh, call, key, odds, useFresh, type Leg, type Priced } from "@/lib/api"
+import i18n from "@/lib/i18n"
 
 export type Mode = "online" | "offline"
 
@@ -47,7 +49,7 @@ export function usePrice(picks: Leg[], stake: string) {
     const r = await call<{ failed: number; odds: Record<string, number | null> }>("odds", JSON.parse(body))
     const changed = (priced?.body === body ? priced.picks : []).filter((x) => r.odds[key(x)] !== x.odds).map((x) => {
       const now = r.odds[key(x)]
-      return `${x.name}: ${odds(x.odds)} → ${now ? odds(now) : "kurs niedostępny"}`
+      return `${x.name}: ${odds(x.odds)} → ${now ? odds(now) : i18n.t("play.gone")}`
     })
     if (changed.length) announceFresh() // takze listy na zakladkach
     else setTick((t) => t + 1)
@@ -58,12 +60,13 @@ export function usePrice(picks: Leg[], stake: string) {
 
 export type Check = { failed: number; changed: string[] }
 export const showChanges = (changed: string[]) =>
-  toast.warning("Kursy się zmieniły", { id: "kursy", duration: 12000, description: changed.slice(0, 5).join("; ") + (changed.length > 5 ? ` i ${changed.length - 5} innych` : "") })
+  toast.warning(i18n.t("play.changed"), { id: "kursy", duration: 12000, description: changed.slice(0, 5).join("; ") + (changed.length > 5 ? i18n.t("play.more", { n: changed.length - 5 }) : "") })
 
 type PlayProps = { check: () => Promise<Check>; body: string; ready: boolean; style: string; played: (mode: Mode, id: number) => void }
 
 /** Oba przyciski zapisuja kupon w historii; online oznacza, ze uzytkownik postawi go sam w STS. */
 export function PlayButtons({ check, body, ready, style, played }: PlayProps) {
+  const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState("")
   async function play(mode: Mode) {
@@ -72,13 +75,13 @@ export function PlayButtons({ check, body, ready, style, played }: PlayProps) {
       const { failed, changed } = await check().catch(() => ({ failed: 1, changed: [] }))
       if (changed.length) {
         showChanges(changed)
-        toast.info("Kupon nie jest jeszcze zapisany. Sprawdź nowe kursy i kliknij ponownie.", { duration: 12000 })
+        toast.info(t("play.notSaved"), { duration: 12000 })
         return
       }
-      if (failed) toast.warning("Nie udało się sprawdzić wszystkich kursów w STS. Zapisuję ostatnie znane.")
+      if (failed) toast.warning(t("play.partial"))
       const { id } = await call<{ id: number }>("coupons", { ...JSON.parse(body), mode, style })
       setDone(body)
-      toast.success(mode === "online" ? `Kupon ${id} zapisany. Teraz postaw go w STS.` : `Kupon ${id} zapisany offline`)
+      toast.success(mode === "online" ? t("play.savedOnline", { id }) : t("act.offline", { id }))
       played(mode, id)
     } catch (e) {
       toast.error((e as Error).message)
@@ -86,21 +89,22 @@ export function PlayButtons({ check, body, ready, style, played }: PlayProps) {
       setBusy(false)
     }
   }
-  if (done === body) return <p className="py-2 font-medium">Zapisany w zakładce Kupony</p>
+  if (done === body) return <p className="py-2 font-medium">{t("play.saved")}</p>
   return (
     <div className="flex flex-wrap gap-2">
-      <Button size="lg" className="flex-1 text-base" disabled={busy || !ready} onClick={() => play("online")}>Zagraj online</Button>
+      <Button size="lg" className="flex-1 text-base" disabled={busy || !ready} onClick={() => play("online")}>{t("play.online")}</Button>
       <Button size="lg" className="flex-1 bg-offline text-base text-offline-foreground hover:bg-offline/85" disabled={busy || !ready} onClick={() => play("offline")}>
-        Zagraj offline
+        {t("play.offline")}
       </Button>
     </div>
   )
 }
 
 export function StakeInput({ id, stake, setStake, className = "" }: { id: string; stake: string; setStake: (s: string) => void; className?: string }) {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center justify-between gap-3">
-      <Label htmlFor={id} className="text-base">Stawka w zł</Label>
+      <Label htmlFor={id} className="text-base">{t("play.stake")}</Label>
       <Input id={id} inputMode="decimal" value={stake} onChange={(e) => setStake(e.target.value)}
         className={`w-24 text-right font-heading text-lg font-bold md:text-lg ${className}`} />
     </div>

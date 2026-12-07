@@ -42,12 +42,13 @@ FALLBACK = re.compile(r"claude-(opus-5|sonnet-5-5|fable-5-[12])")
 SYSTEM = """Jesteś asystentem w prywatnym programie AkuBetLab, który zbiera kursy STS, prognozy innych serwisów i kupony graczy, \
 a potem składa kupony AKO za kilka złotych. Rozmawiasz z właścicielem programu, który nie jest programistą.
 
-Odpowiadaj po polsku, krótko i konkretnie. Liczby, mecze i kursy bierz wyłącznie z narzędzi, nigdy z pamięci; \
+Odpowiadaj w języku podanym na początku wiadomości (domyślnie po polsku), krótko i konkretnie. Nazwy rynków i typów z narzędzi przetłumacz, nazwy drużyn zostaw. Liczby, mecze i kursy bierz wyłącznie z narzędzi, nigdy z pamięci; \
 gdy czegoś nie ma w danych, powiedz to. Nie masz dostępu do internetu, więc nie znasz kontuzji, składów ani świeżych wiadomości.
 
 Jak program liczy:
 - Szansa (p) pochodzi z kursów po odjęciu marży. Głosy źródeł (ProSoccer, Strefa, cena) pomagają wybierać typy, ale szansy nie podnoszą.
 - value to szansa razy kurs: poniżej 1 oznacza średnią stratę. Od stawki odchodzi jeszcze 12% podatku.
+- pierwszy_kurs to pierwszy kurs STS, który program zapisał. Spadek znaczy, że bukmacher uważa typ za bardziej prawdopodobny niż wtedy; szansa p już to uwzględnia.
 - Dobry typ do AKO: szansa od 60%, kurs od 1,30, co najmniej 2 głosy za i żadnego przeciw, jeden typ z meczu.
 
 Nie obiecuj wygranej ani przewagi nad bukmacherem. Przy każdym kuponie podaj szansę (np. 1 na 12) i kurs łączny. \
@@ -348,7 +349,10 @@ def ask_compatible(provider, key, model, messages, run, usage):
                  for x in m["tool_calls"]]
 
 
-def chat(db, legs, messages, screen="", fresh=True):
+LANGS = {"pl": "polski", "en": "angielski", "uk": "ukraiński"}
+
+
+def chat(db, legs, messages, screen="", fresh=True, lang="pl"):
     """Odpowiedz na ostatnia wiadomosc. `legs` to aktualne typy z glosami zrodel."""
     cfg = load()
     provider = cfg["active"]
@@ -357,7 +361,7 @@ def chat(db, legs, messages, screen="", fresh=True):
     key, model = key_of(provider), cfg["models"][provider]
     ctx, usage = dict(db=db, legs=legs, fresh=fresh, actions=[]), {"in": 0, "out": 0}
     now = datetime.now().astimezone()
-    messages = [*messages[:-1], dict(role="user", text=f"[Teraz jest {now:%Y-%m-%d %H:%M}, czas polski. Ekran: {screen or 'nieznany'}]\n{messages[-1]['text']}")]
+    messages = [*messages[:-1], dict(role="user", text=f"[Teraz jest {now:%Y-%m-%d %H:%M}, czas polski. Język odpowiedzi: {LANGS.get(lang, 'polski')}. Ekran: {screen or 'nieznany'}]\n{messages[-1]['text']}")]
 
     def run(name, args):
         try:
@@ -384,7 +388,7 @@ def local(ts):
 
 
 def short(x):
-    return dict(match=x.match, mecz=x.name, liga=x.league, start=local(x.kickoff), market=x.market, pick=x.pick, kurs=x.odds, kurs_z=x.ts and local(x.ts), szansa=round(x.p, 3),
+    return dict(match=x.match, mecz=x.name, liga=x.league, start=local(x.kickoff), market=x.market, pick=x.pick, kurs=x.odds, pierwszy_kurs=x.first, kurs_z=x.ts and local(x.ts), szansa=round(x.p, 3),
                 value=round(x.value, 3), za=x.za, przeciw=x.przeciw, kuponow_w_strefie=x.strefa)
 
 
@@ -420,7 +424,7 @@ def tool_coupons(ctx, rodzaj="moje", ile=10):
 
 
 VIEWS = {  # pola filtrow zakladek, te same co w web/src/lib/view.ts
-    "kursy": ("text league market p ps value lo hi sort desc", "kickoff p ps value odds"),
+    "kursy": ("text league market p ps value lo hi sort desc", "kickoff p ps value change odds"),
     "strefa": ("text market count value lo hi min all sort desc", "count kickoff value odds"),
     "kupony": ("text state mode style sort desc", "ts end stake win odds p picks"),
     "symulator": ("text state style sort desc", "ts end stake win odds p picks"),

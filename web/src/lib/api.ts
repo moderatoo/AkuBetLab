@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 
+import i18n, { lang } from "@/lib/i18n"
+
 export type Leg = {
   match: string
   league: string
@@ -17,11 +19,12 @@ export type Leg = {
   przeciw: string[]
   zulu: number | null
   ts: string | null
+  first?: number | null
 }
 export type Summary = { odds: number; p: number; win: number; avg: number }
 export type Priced = Summary & { picks: Leg[] }
 export type Proposal = { style: string; picks: Leg[] }
-export type StrefaRow = Omit<Leg, "p" | "ps" | "value" | "src" | "strefa" | "za" | "przeciw" | "zulu" | "ts"> & { count: number; ours: Leg | null }
+export type StrefaRow = Omit<Leg, "p" | "ps" | "value" | "src" | "strefa" | "za" | "przeciw" | "zulu" | "ts" | "first"> & { count: number; ours: Leg | null }
 export type Coupon = {
   id: number
   ts: string
@@ -56,14 +59,15 @@ export async function call<T>(path: string, body?: unknown, signal?: AbortSignal
       signal,
       ...(body === undefined
         ? {}
-        : { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+        : { method, body: JSON.stringify(body) }),
+      headers: { "Accept-Language": lang(), ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
     })
   } catch (e) {
     if (signal?.aborted) throw e
-    throw new Error("Program nie odpowiada. Uruchom ponownie „AkuBetLab”.")
+    throw new Error(i18n.t("err.offline"))
   }
   const data = await r.json().catch(() => null)
-  if (!r.ok) throw new Error(typeof data?.detail === "string" ? data.detail : "Sprawdź wpisane wartości. Najniższa stawka to 2 zł.")
+  if (!r.ok) throw new Error(typeof data?.detail === "string" ? data.detail : i18n.t("err.input"))
   return data
 }
 
@@ -102,23 +106,41 @@ export function useApi<T>(path: string) {
 
 export const key = (x: Pick<Leg, "match" | "market" | "pick">) => `${x.match}|${x.market}|${x.pick}`
 
-const nf = (digits: number) => new Intl.NumberFormat("pl-PL", { minimumFractionDigits: digits, maximumFractionDigits: digits })
-const two = nf(2)
-const one = nf(1)
-const zero = nf(0)
-export const odds = (x: number) => (x >= 1000 ? zero : two).format(x)
-export const zl = (x: number) => `${(x >= 1000 ? zero : two).format(x)} zł`
-export const chance = (p: number) => `1 na ${zero.format(1 / p)}`
-export const pct = (x: number) => `${zero.format(x * 100)}%`
-export const edge = (v: number) => `${v >= 1 ? "+" : "−"}${one.format(Math.abs(v - 1) * 100)}%`
-export const when = (iso: string) =>
-  new Date(iso).toLocaleString("pl-PL", { weekday: "short", day: "numeric", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+// Formaty wedlug wybranego jezyka; Intl sam zna separatory, kolejnosc i nazwy dni.
+const fmt = (o: Intl.NumberFormatOptions) => (x: number) => new Intl.NumberFormat(lang(), o).format(x)
+const fixed = (d: number, o: Intl.NumberFormatOptions = {}) => fmt({ minimumFractionDigits: d, maximumFractionDigits: d, ...o })
+/** Liczba z najwyzej jednym miejscem po przecinku. */
+export const num1 = fmt({ maximumFractionDigits: 1 })
+export const odds = (x: number) => fixed(x >= 1000 ? 0 : 2)(x)
+/** Kwota w zlotych: STS placi w PLN niezaleznie od jezyka. */
+export const zl = (x: number) => fixed(x >= 1000 ? 0 : 2, { style: "currency", currency: "PLN" })(x)
+export const chance = (p: number) => i18n.t("fmt.chance", { n: fixed(0)(1 / p) })
+export const pct = (x: number) => fmt({ style: "percent", maximumFractionDigits: 0 })(x)
+/** Zmiana w procentach ze znakiem: +5,6% albo −1,2%. */
+export const signedPct = (x: number) => fmt({ style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" })(x / 100)
+export const edge = (v: number) => signedPct((v - 1) * 100)
+const dt = (o: Intl.DateTimeFormatOptions) => (iso: string) => new Date(iso).toLocaleString(lang(), o)
+export const when = dt({ weekday: "short", day: "numeric", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+export const day = dt({ day: "numeric", month: "2-digit" })
+export const date = dt({ day: "numeric", month: "long", year: "numeric" })
+export const time = dt({ hour: "2-digit", minute: "2-digit", second: "2-digit" })
 
-export const LEAGUES: Record<string, string> = {
+const LEAGUES: Record<string, string> = {
   E0: "Premier League", SP1: "LaLiga", D1: "Bundesliga", I1: "Serie A", F1: "Ligue 1", POL: "Ekstraklasa",
-  E1: "Championship", E2: "League One", E3: "League Two", SC0: "Szkocja", D2: "2. Bundesliga", I2: "Serie B",
-  SP2: "LaLiga 2", F2: "Ligue 2", N1: "Eredivisie", B1: "Belgia", P1: "Portugalia", T1: "Turcja", G1: "Grecja",
+  E1: "Championship", E2: "League One", E3: "League Two", D2: "2. Bundesliga", I2: "Serie B",
+  SP2: "LaLiga 2", F2: "Ligue 2", N1: "Eredivisie",
 }
+/** Nazwa ligi: wlasne nazwy rozgrywek bez tlumaczenia, kraje w jezyku strony; ligi spoza listy tak, jak podaje STS. */
+export const leagueName = (code: string) => LEAGUES[code] ?? i18n.t(`league.${code}`, { defaultValue: code })
+const named = (group: "market" | "pick" | "style" | "src" | "step", x: string) => (i18n.t(group, { returnObjects: true }) as Record<string, string>)[x] ?? x
+/** Nazwy rynkow i typow przychodza ze STS po polsku i sa identyfikatorami; tlumaczymy je tylko na ekranie. */
+export const marketName = (m: string) => named("market", m)
+export const pickName = (p: string) => named("pick", p)
+export const styleName = (s: string) => named("style", s)
+/** Zrodla i grupy poparcia z stats.py (np. "Strefa", "bez poparcia"). */
+export const sourceName = (s: string) => named("src", s)
+/** Kroki pobierania danych z collect.py, np. w liscie bledow. */
+export const stepNames = (xs: string[]) => xs.map((x) => named("step", x)).join(", ")
 export const MARKETS = [
   "Mecz", "Podwójna szansa", "Liczba goli", "Obie drużyny - strzelą gola",
   "1. drużyna - strzeli gola", "2. drużyna - strzeli gola", "1. drużyna - liczba goli", "2. drużyna - liczba goli",
@@ -130,7 +152,3 @@ export const tone = (market: string) =>
   : market.startsWith("Obie") ? "var(--m-obie)"
   : /^[12]\. drużyna/.test(market) ? "var(--m-druzyna)"
   : "var(--muted-foreground)"
-export const STYLES: Record<string, string> = {
-  rozsadny: "rozsądny", odwazny: "odważny", wlasny: "własny", "rozsadny bez zrodel": "rozsądny bez źródeł",
-  "odwazny bez zrodel": "odważny bez źródeł", "tasiemiec bez zrodel": "tasiemiec bez źródeł", "popularne w strefie": "popularne w Strefie",
-}

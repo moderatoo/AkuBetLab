@@ -46,8 +46,11 @@ async def same_site(request, call_next):
     """Obca strona otwarta w tej samej przegladarce nie moze niczego zmienic ani uruchomic."""
     origin = urlsplit(request.headers.get("origin", "")).netloc  # przegladarka zawsze go wysyla; Host sprawdza TrustedHost
     if request.method not in ("GET", "HEAD") and (not origin or origin != request.headers.get("host")):
-        return JSONResponse(dict(detail="Żądanie z obcej strony."), 403)
-    return await call_next(request)
+        return JSONResponse(dict(detail=translate("Żądanie z obcej strony.", request)), 403)
+    response = await call_next(request)
+    if not request.url.path.startswith("/assets/"):  # po aktualizacji przegladarka nie moze trzymac starej strony
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 Stake = Annotated[float, Field(ge=2, le=1000)]
@@ -140,6 +143,11 @@ def resolve(db, slip):
     return picks
 
 
+@app.get("/api/history")
+def odds_history(db: DB, match: str, market: str, pick: str):
+    return ako.history(db, match, market, pick)
+
+
 @app.get("/api/status")
 def status(db: DB):
     return dict(version=VERSION, age=age(db), stale_after=ako.MAX_AGE_H, matches=len({x.match for x in current(db)}))
@@ -213,7 +221,9 @@ def statistics(db: DB):
 
 
 @app.get("/api/simulator")
-def simulator(db: DB):
+def simulator(db: DB, mine: bool = False):
+    if mine:  # razem, online, offline
+        return sum((ako.simulation(db, m, n) for m, n in ((("online", "offline"), "razem"), ("online", None), ("offline", None))), [])
     return ako.simulation(db)
 
 
@@ -279,12 +289,12 @@ def job_state():
                 failed=failed or (["zbieranie"] if code else []))
 
 
-@app.get("/api/collect")
+@app.get("/api/zbiorka")
 def collect_state():
     return job_state()
 
 
-@app.post("/api/collect")
+@app.post("/api/zbiorka")
 def collect_start():
     """Osobny proces, ten sam co `python collect.py`. Najwyzej jeden naraz."""
     global job
@@ -374,11 +384,17 @@ class Message(BaseModel):
 class Chat(BaseModel):
     messages: list[Message] = Field(min_length=1, max_length=40)
     screen: str = Field("", max_length=12000)  # zakladka, filtry i zolty kupon
+    lang: Literal["pl", "en", "uk"] = "pl"
 
 
 @app.exception_handler(ai.AiError)
 def ai_error(request, e):
-    return JSONResponse(dict(detail=str(e)), 409)
+    return JSONResponse(dict(detail=translate(str(e), request)), 409)
+
+
+@app.exception_handler(HTTPException)
+def http_error(request, e):
+    return JSONResponse(dict(detail=translate(e.detail, request) if isinstance(e.detail, str) else e.detail), e.status_code, e.headers)
 
 
 @app.get("/api/ai")
@@ -414,7 +430,7 @@ def chat(db: DB, c: Chat):
     if c.messages[-1].role != "user":
         raise HTTPException(422, "Ostatnia wiadomość musi być Twoja.")
     return ai.chat(db, current(db) if last_ts(db) else [], [m.model_dump() for m in c.messages], c.screen,
-                   (age(db) or 99) <= ako.MAX_AGE_H)
+                   (age(db) or 99) <= ako.MAX_AGE_H, c.lang)
 
 
 @app.get("/api/changes")
@@ -431,6 +447,78 @@ def changes():
 
 if DIST.exists():
     app.mount("/", StaticFiles(directory=DIST, html=True))
+
+
+# --- komunikaty dla uzytkownika w jezyku strony (naglowek Accept-Language) ---
+# Kluczem jest polski tekst; {} to wstawiona wartosc. Nowy komunikat dopisz tutaj, test pilnuje kompletnosci.
+MESSAGES = {
+    "Żądanie z obcej strony.": ("Request from a foreign page.", "Запит з чужої сторінки."),
+    "Kursy są starsze niż 12 godzin albo ich brak. Kliknij „Odśwież dane”.": (
+        "The odds are older than 12 hours or missing. Click “Refresh data”.", "Коефіцієнти старші за 12 годин або їх немає. Натисніть «Оновити дані»."),
+    "Teraz niedostępne w STS: {}. Mecz się zaczął albo STS wstrzymał ten kurs. Usuń typ albo chwilę poczekaj.": (
+        "Not available at STS now: {}. The match has started or STS suspended these odds. Remove the pick or wait a moment.",
+        "Зараз недоступно в STS: {}. Матч почався або STS призупинив цей коефіцієнт. Видаліть подію або трохи зачекайте."),
+    "Na kuponie może być tylko jeden typ z danego meczu.": ("A slip can have only one pick per match.", "На купоні може бути лише одна подія з матчу."),
+    "Tego kuponu już nie ma.": ("This slip no longer exists.", "Цього купона вже немає."),
+    "Ten mecz jeszcze się nie skończył.": ("This match has not finished yet.", "Цей матч ще не закінчився."),
+    "Tego meczu nie ma na kuponach albo jego termin jeszcze nie minął.": (
+        "This match is not on any slip or its date has not passed yet.", "Цього матчу немає на купонах або його час ще не минув."),
+    "Ten mecz nie jest oznaczony jako nierozegrany.": ("This match is not marked as not played.", "Цей матч не позначено як нерозіграний."),
+    "Harmonogram zadań Windows nie odpowiedział. Ustawienia się nie zmieniły.": (
+        "Windows Task Scheduler did not respond. The settings did not change.", "Планувальник завдань Windows не відповів. Налаштування не змінилися."),
+    "Ostatnia wiadomość musi być Twoja.": ("The last message must be yours.", "Останнє повідомлення має бути вашим."),
+    "Windows nie odczytał zapisanego klucza. Wpisz go jeszcze raz.": ("Windows could not read the saved key. Enter it again.", "Windows не зміг прочитати збережений ключ. Введіть його ще раз."),
+    "System nie udostępnił magazynu haseł. Na Linuksie zainstaluj i odblokuj GNOME Keyring albo KWallet.": (
+        "The system did not provide a password store. On Linux install and unlock GNOME Keyring or KWallet.",
+        "Система не надала сховища паролів. У Linux встановіть і розблокуйте GNOME Keyring або KWallet."),
+    "Brak klucza API dla tego dostawcy.": ("No API key for this provider.", "Немає ключа API для цього постачальника."),
+    "W magazynie haseł nie ma już tego klucza. Wpisz go jeszcze raz.": ("The password store no longer has this key. Enter it again.", "У сховищі паролів більше немає цього ключа. Введіть його ще раз."),
+    "Podaj adres z tego komputera albo sieci domowej, np. http://localhost:11434 albo http://192.168.1.20:1234.": (
+        "Enter an address on this computer or your home network, e.g. http://localhost:11434 or http://192.168.1.20:1234.",
+        "Вкажіть адресу цього комп'ютера або домашньої мережі, напр. http://localhost:11434 або http://192.168.1.20:1234."),
+    "Wklej klucz API.": ("Paste the API key.", "Вставте ключ API."),
+    "Najpierw wpisz klucz API tego dostawcy.": ("First enter this provider's API key.", "Спершу введіть ключ API цього постачальника."),
+    "Pod tym adresem nie ma serwera modeli. Sprawdź adres i port.": ("There is no model server at this address. Check the address and port.", "За цією адресою немає сервера моделей. Перевірте адресу й порт."),
+    "Dostawca AI przysłał niezrozumiałą odpowiedź.": ("The AI provider sent an answer that could not be read.", "Постачальник ШІ надіслав незрозумілу відповідь."),
+    "Połączenie działa, ale nie ma tam żadnego modelu. Najpierw pobierz model w tamtym programie.": (
+        "The connection works, but there is no model there. Download a model in that program first.", "Підключення працює, але там немає жодної моделі. Спершу завантажте модель у тій програмі."),
+    "Na tym koncie nie ma modelu, który obsłuży czat.": ("This account has no model that can handle the chat.", "На цьому обліковому записі немає моделі для чату."),
+    "Model odmówił odpowiedzi na to pytanie. Zapytaj inaczej.": ("The model refused to answer this question. Ask differently.", "Модель відмовилася відповідати на це питання. Запитайте інакше."),
+    "Dostawca AI przysłał pustą odpowiedź. Spróbuj ponownie albo wybierz inny model.": (
+        "The AI provider sent an empty answer. Try again or choose another model.", "Постачальник ШІ надіслав порожню відповідь. Спробуйте ще раз або виберіть іншу модель."),
+    "Ten model nie umie korzystać z danych programu. Wybierz w ustawieniach czatu model z obsługą narzędzi (tools).": (
+        "This model cannot use the program's data. In chat settings choose a model that supports tools.",
+        "Ця модель не вміє користуватися даними програми. У налаштуваннях чату виберіть модель із підтримкою інструментів (tools)."),
+    "Najpierw połącz program z dostawcą AI.": ("First connect the program to an AI provider.", "Спершу підключіть програму до постачальника ШІ."),
+    "Dostawca odrzucił klucz API. Sprawdź, czy jest cały i aktywny.": ("The provider rejected the API key. Check that it is complete and active.", "Постачальник відхилив ключ API. Перевірте, чи він повний і активний."),
+    "Brak środków na koncie u dostawcy AI. Doładuj je na jego stronie.": ("No funds on the AI provider account. Top it up on their website.", "На рахунку постачальника ШІ немає коштів. Поповніть його на сайті."),
+    "Dostawca nie zna tego modelu. Wybierz inny.": ("The provider does not know this model. Choose another.", "Постачальник не знає цієї моделі. Виберіть іншу."),
+    "Dostawca AI odmówił: za dużo zapytań albo skończyły się środki na koncie. Spróbuj później lub sprawdź konto.": (
+        "The AI provider refused: too many requests or the account ran out of funds. Try later or check the account.",
+        "Постачальник ШІ відмовив: забагато запитів або закінчилися кошти. Спробуйте пізніше або перевірте рахунок."),
+    "Serwer dostawcy AI ma teraz kłopot. Spróbuj za chwilę.": ("The AI provider's server has a problem right now. Try again shortly.", "Сервер постачальника ШІ зараз має проблему. Спробуйте за хвилину."),
+    "Dostawca AI odrzucił zapytanie (błąd {}). Spróbuj innego modelu.": ("The AI provider rejected the request (error {}). Try another model.", "Постачальник ШІ відхилив запит (помилка {}). Спробуйте іншу модель."),
+    ai.TIMEOUT: ("The AI provider did not answer in time. Try again or choose a faster model.", "Постачальник ШІ не відповів вчасно. Спробуйте ще раз або виберіть швидшу модель."),
+    ai.OFFLINE: ("Could not connect to the AI provider. Check the internet and the key.", "Не вдалося з'єднатися з постачальником ШІ. Перевірте інтернет і ключ."),
+    ai.LOCAL_OFFLINE: ("The local model program is not responding. Start it, turn on its server and check the address.",
+                       "Програма з локальною моделлю не відповідає. Запустіть її, увімкніть у ній сервер і перевірте адресу."),
+    ai.LOCAL_CRASH: ("The local model program could not start the model (error {}). Try a smaller model; if that does not help, update that program and the graphics driver.",
+                     "Програма з локальною моделлю не змогла її запустити (помилка {}). Спробуйте меншу модель, а якщо не допоможе, оновіть цю програму й драйвер відеокарти."),
+    ai.LOCAL_ERROR: ("The local model rejected the request (error {}). Choose a model that supports tools and set the context in its program to at least 16 thousand tokens.",
+                     "Локальна модель відхилила запит (помилка {}). Виберіть модель із підтримкою інструментів (tools) і встановіть у її програмі контекст щонайменше 16 тисяч токенів."),
+}
+_PATTERNS = [(re.compile(re.escape(pl).replace(r"\{\}", "(.*?)") + "$", re.S), tr) for pl, tr in MESSAGES.items()]
+
+
+def translate(text, request):
+    """Polski komunikat w jezyku przegladarki; nieznany tekst zostaje po polsku."""
+    lang = (request.headers.get("accept-language") or "pl")[:2].lower()
+    if lang not in ("en", "uk"):
+        return text
+    for pattern, tr in _PATTERNS:
+        if m := pattern.match(text):
+            return tr[lang == "uk"].format(*m.groups())
+    return text
 
 
 def main():
@@ -450,3 +538,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
