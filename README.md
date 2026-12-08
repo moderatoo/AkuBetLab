@@ -4,7 +4,7 @@
 
 ## English
 
-A tool for analysing matches and building AKO (accumulator) slips that runs on your own computer. It never places bets by itself and gives no edge over the bookmaker, but it fills in the online slip on the betting site for you: you only have to confirm it.
+A tool for analysing matches and building AKO (accumulator) slips that runs on your own computer. It never places bets by itself and gives no edge over the bookmaker, but it fills in the online slip on the betting site for you - you only have to confirm it.
 
 AkuBetLab is a private hobby project, not a service or advice. It is a just-for-fun helper for building accumulator slips at STS (only there for now): it collects odds, compares them with other sources and shows how different ways of playing would turn out. It:
 
@@ -30,7 +30,7 @@ Download: [Releases](../../releases) (packages are not digitally signed, see [IN
 
 ## Polski
 
-Narzędzie do analizy meczów i układania kuponów AKO, działające na Twoim komputerze. Samo nie stawia zakładów i nie daje przewagi nad bukmacherem, ale wypełni za Ciebie kupon online na stronie zakładów: Ty musisz go tylko zatwierdzić.
+Narzędzie do analizy meczów i układania kuponów AKO, działające na Twoim komputerze. Samo nie stawia zakładów i nie daje przewagi nad bukmacherem, ale wypełni za Ciebie kupon online na stronie zakładów - Ty musisz go tylko zatwierdzić.
 
 AkuBetLab to prywatny projekt hobbystyczny, a nie usługa ani porada. Pomaga dla zabawy typować kupony AKO w STS (na razie tylko tam): zbiera kursy, porównuje je z innymi źródłami i pokazuje, jak wyszłyby różne sposoby gry. Program:
 
