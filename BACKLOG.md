@@ -5,6 +5,7 @@ Kolejność = priorytet. Ukończone rzeczy przenosimy do „Zrobione” z datą.
 
 ## Po 1.0
 
+- [ ] **Więcej testów:** dziś są 83 testy Pythona (wycena, kupony, API, tłumaczenia). Brakuje testów strony (kliknięcia: kupon, filtry, poprawianie kuponu, przełącznik języka), okna STS (`stsokno.py` na podstawionej przeglądarce) i uruchomienia paczki na Macu i Linuksie.
 - [ ] Sprawdzić na piątkowych kursach rynkowych, ile typów STS ma cenę powyżej uczciwej.
 - [ ] Po kilku tygodniach (ok. 300 meczów z wynikiem) ocenić Statareę względem kursów i sprzeciwy Zulubet w naszych ligach.
 - [ ] **Filtr Claude:** newsy o meczach z listy (kontuzje, rotacja, motywacja), odrzucenie typu tylko z powodem i źródłem.
