@@ -17,7 +17,7 @@ AkuBetLab is a private hobby project, not a service or advice. It is a just-for-
 - remembers your slips and settles them itself, with separate online and offline balances; a slip can be corrected if something differed in STS,
 - lets you play "on paper" (offline) without spending money,
 - compares strategies in the simulator and shows how accurate the sources are in Statistics,
-- answers questions in the AI chat if you add your own key,
+- has an AI chat connected to language models from many companies: Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), Mistral, OpenRouter (many models with one key) or a local model on your computer (Ollama, LM Studio); you add your own key, and the chat reads your data (odds, picks, your slips and balance, statistics) to analyse it and help you decide, e.g. which picks to drop or how a strategy has done so far; it can also filter tabs and put picks on the slip for you, but it never plays online or deletes anything,
 - speaks English, Polish and Ukrainian and runs on Windows, Mac and Linux.
 
 ![Odds tab: picks with chance, price and the yellow slip](screenshots/odds.png)
@@ -45,7 +45,7 @@ AkuBetLab to prywatny projekt hobbystyczny, a nie usługa ani porada. Pomaga dla
 - pamięta Twoje kupony i sam je rozlicza, z osobnym bilansem online i offline; kupon można poprawić, gdy w STS coś wyszło inaczej,
 - pozwala grać „na sucho” (offline), bez wydawania pieniędzy,
 - porównuje strategie w symulatorze i pokazuje trafność źródeł w Statystykach,
-- odpowiada na pytania w czacie AI, jeśli dodasz własny klucz,
+- ma czat AI połączony z modelami językowymi wielu firm: Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), Mistral, OpenRouter (wiele modeli na jeden klucz) albo lokalny model na Twoim komputerze (Ollama, LM Studio); dodajesz własny klucz, a czat czyta Twoje dane (kursy, typy, Twoje kupony i bilans, statystyki), analizuje je i pomaga w decyzjach, np. który typ odrzucić albo jak dotąd wypadła strategia; potrafi też ustawić filtry i dodać typy do kuponu, ale nigdy nie gra online i niczego nie kasuje,
 - działa po polsku, angielsku i ukraińsku, na Windows, Macu i Linuksie.
 
 ![Zakładka Kursy: typy z szansą, ceną i żółtym kuponem](screenshots/odds.png)
